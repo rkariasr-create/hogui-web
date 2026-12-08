@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hogui · Reserva limpieza para tu casa en Quito</title>
-<meta name="claude:search" content="Página de inicio de Hogui, un servicio para reservar limpieza del hogar en el norte de Quito. Arriba hay un formulario de reserva con sector, fecha, hora y duración, y una ilustración animada de una sala que se ordena sola mientras una persona lee en el sofá. Debajo explica los pasos, la seguridad, las zonas y preguntas frecuentes. Estilo minimalista tipo Uber en verde musgo, beige y terracota.">
-<meta name="description" content="Reserva en un minuto la limpieza de tu casa en el norte de Quito. Profesionales revisadas por Hogui, perfil antes de la visita y llegada registrada.">
+<title>Hogui · Limpieza del hogar en Quito con profesionales de confianza</title>
+<meta name="claude:search" content="Página de inicio de Hogui, servicio para reservar limpieza del hogar en el norte de Quito. Tiene una portada oscura en verde musgo con barra de reserva tipo Airbnb y tarjetas de la app flotando sobre una ventana en arco, una sección interactiva con un teléfono que muestra los pasos del servicio, lo que incluye cada limpieza, el proceso de selección de profesionales, el plan mensual y preguntas frecuentes.">
+<meta name="description" content="Reserva limpieza para tu casa en el norte de Quito. Profesionales revisadas una por una, perfil antes de la visita y llegada registrada. Sin descargar nada.">
 <link rel="canonical" href="https://hogui.app/">
 <meta name="theme-color" content="#F5F2ED">
 <link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
@@ -13,11 +13,20 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hogui"><meta property="og:locale" content="es_EC">
 <meta property="og:url" content="https://hogui.app/"><meta property="og:title" content="Hogui · Más tiempo para vivir mejor">
-<meta property="og:description" content="Reserva en un minuto la limpieza de tu casa en el norte de Quito.">
+<meta property="og:description" content="Limpieza para tu casa en el norte de Quito, con alguien de confianza.">
 <meta property="og:image" content="https://hogui.app/assets/og-hogui.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Hogui","url":"https://hogui.app/","logo":"https://hogui.app/assets/icon-512.png","email":"hola@hogui.app","areaServed":"Quito, Ecuador","slogan":"Más tiempo para vivir mejor"}</script>
+<style>
+.ic{width:22px;height:22px;flex:none}
+.sec-h{max-width:640px;margin-bottom:clamp(28px,4vw,48px)}
+.sec-h h2{margin-bottom:12px}
+.sec-h p{color:var(--muted);font-size:1.08rem}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
@@ -25,8 +34,9 @@
   <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
   <nav class="nav" aria-label="Secciones">
     <a href="#como-funciona">Cómo funciona</a>
+    <a href="#incluye">Qué incluye</a>
     <a href="#seguridad">Seguridad</a>
-    <a href="profesionales.html">Trabaja con Hogui</a>
+    <a href="profesionales.html">Profesionales</a>
   </nav>
   <div class="top-actions">
     <a class="text" href="cuenta.html" data-account>Iniciar sesión</a>
@@ -35,299 +45,372 @@
 </div></header>
 
 <main>
-<!-- Portada con reserva -->
+<!-- Portada -->
 <style>
-.hero{padding-block:clamp(24px,4vw,56px) clamp(48px,6vw,88px)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1{margin-bottom:14px}
-.hero .lead{margin-bottom:26px}
-.book{padding:22px;display:grid;gap:14px;max-width:460px}
-.book .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:10px}
-.quote{display:none;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 2px 2px;border-top:1px solid var(--line)}
+.hero{padding:8px max(2vw,12px) 0}
+.hero-in{position:relative;background:var(--musgo);color:#F5F2ED;border-radius:32px;overflow:hidden;padding:clamp(36px,6vw,80px) 0 clamp(40px,6vw,88px)}
+.hero-in::before{content:"";position:absolute;inset:auto -10% -40% 40%;height:90%;background:radial-gradient(closest-side,rgba(217,130,107,.18),transparent);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,4vw,56px);align-items:center}
+.pilot{display:inline-flex;align-items:center;gap:8px;background:rgba(245,242,237,.1);border-radius:999px;padding:6px 14px 6px 10px;font-size:.88rem;font-weight:550;color:#E7DFD3;margin-bottom:22px}
+.pilot i{width:8px;height:8px;border-radius:50%;background:#7FC08F;box-shadow:0 0 0 4px rgba(127,192,143,.2);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(127,192,143,0)}}
+.hero h1{color:#F5F2ED;font-size:clamp(2.6rem,5.6vw,4.4rem);letter-spacing:-.045em;line-height:1;margin-bottom:20px;max-width:12ch}
+.hero .lead{color:#D6D0C6;font-size:clamp(1.05rem,1.5vw,1.2rem);margin-bottom:30px;max-width:30em}
+.pill{background:#FFFDFA;color:var(--ink);border-radius:22px;padding:8px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) auto;align-items:stretch;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.seg-f{position:relative;padding:10px 14px;border-radius:16px;display:grid;gap:2px;cursor:pointer;transition:background-color .15s}
+.seg-f:hover,.seg-f:focus-within{background:var(--surface)}
+.seg-f+.seg-f::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.seg-f span{font-size:.78rem;font-weight:700;color:var(--ink)}
+.seg-f select,.seg-f input{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:500 .98rem/1.3 var(--sans);color:var(--ink);padding:0;width:100%;outline:none;cursor:pointer;min-height:24px}
+.seg-f select:invalid{color:var(--muted)}
+.go{align-self:center;margin-left:6px;min-height:56px;border-radius:16px;padding:0 22px}
+.quote{display:none;margin-top:12px;background:rgba(245,242,237,.08);border-radius:18px;padding:14px 16px;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .quote.show{display:flex;animation:rise .35s ease both}
-.quote b{font-size:1.7rem;letter-spacing:-.02em}
-.quote span{color:var(--muted);font-size:.88rem}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}}
-.outside{display:none;font-size:.92rem;background:var(--surface);border-radius:12px;padding:12px 14px}
-.outside.show{display:block}
-.under{margin-top:14px;font-size:.92rem;color:var(--muted)}
-.under a{color:var(--ink);font-weight:600}
-@media (max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.book{max-width:none}}
-
-/* Escena animada: una sala que se ordena sola */
-.scene{position:relative;border-radius:28px;overflow:hidden;background:#EFE8DD;aspect-ratio:6/5.2;box-shadow:inset 0 0 0 1px rgba(45,42,39,.04)}
-.scene svg{width:100%;height:100%}
-.scene *{transform-box:fill-box}
-.bk{transform-origin:center;animation:shelve 1.1s cubic-bezier(.3,.7,.2,1) both}
-.bk1{--x:-70px;--y:318px;--r:-90deg;animation-delay:1.1s}
-.bk2{--x:-40px;--y:324px;--r:88deg;animation-delay:1.35s}
-.bk3{--x:-120px;--y:326px;--r:-82deg;animation-delay:1.6s}
-.bk4{--x:-60px;--y:318px;--r:94deg;animation-delay:1.85s}
-@keyframes shelve{from{transform:translate(var(--x),var(--y)) rotate(var(--r))}to{transform:none}}
-.frame{transform-origin:50% 0;animation:level 1s cubic-bezier(.3,1.4,.4,1) .7s both}
-@keyframes level{from{transform:rotate(11deg)}to{transform:none}}
-.cushion{transform-origin:center;animation:fluff .9s cubic-bezier(.3,1.4,.4,1) .5s both}
-@keyframes fluff{from{transform:translate(-18px,14px) rotate(-28deg)}to{transform:none}}
-.blanket{transform-origin:center;animation:fold 1s ease 2.3s both}
-@keyframes fold{from{transform:translate(40px,46px) rotate(18deg) scaleX(1.5)}to{transform:none}}
-.dust{animation:dust .5s ease both}
-@keyframes dust{to{opacity:0;transform:scale(.2)}}
-.shine{animation:sweep 1.8s ease-in-out 2.5s both}
-@keyframes sweep{from{transform:translateX(-140%)}to{transform:translateX(260%)}}
-.glow{opacity:0;animation:on 1.4s ease 3.6s both}
-@keyframes on{to{opacity:1}}
-.dusk{opacity:0;animation:on 3s ease 3.4s both}
-.steam path{animation:steam 3.2s ease-in-out infinite}
-.steam path:nth-child(2){animation-delay:1.1s}
-@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
-.leaf{transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
-.leaf:nth-child(2){animation-delay:-1.6s}.leaf:nth-child(3){animation-delay:-3s}
-@keyframes sway{50%{transform:rotate(4deg)}}
-.page{transform-origin:0 50%;animation:turn 7s ease-in-out 4s infinite}
-@keyframes turn{0%,88%{transform:none}94%{transform:scaleX(-1)}100%{transform:none}}
-.hand{transform-origin:50% 100%;animation:spin 12s linear infinite}
-.hand.h{animation-duration:90s}
-.eta{position:absolute;left:5%;bottom:6%;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;width:min(250px,56%);animation:rise .6s ease 4.2s both}
-.eta .av{width:38px;height:38px;border-radius:50%;background:var(--arena);display:grid;place-items:center;font-weight:700;color:var(--musgo);flex:none}
-.eta b{display:block;font-size:.92rem}.eta span{font-size:.8rem;color:var(--muted)}
-.tag{position:absolute;right:5%;top:6%;background:rgba(255,253,250,.92);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:600;box-shadow:0 1px 2px rgba(45,42,39,.08);animation:rise .6s ease .3s both}
-.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
-.scene .cap{position:absolute;right:4%;bottom:3%;font-size:.7rem;color:var(--muted)}
+.quote b{font-size:1.7rem;letter-spacing:-.02em;color:#fff}
+.quote small{display:block;color:#CFC8BD;font-size:.85rem}
+.quote .btn{background:#F5F2ED;color:var(--musgo)}
+.outside{display:none;margin-top:12px;color:#E7DFD3;font-size:.94rem}.outside.show{display:block}
+.outside a{color:#fff;font-weight:650}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;color:#D6D0C6;font-size:.92rem}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust svg{width:18px;height:18px;color:#A8C9AE}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.stage{position:relative;aspect-ratio:1/1.08;max-width:520px;width:100%;justify-self:end}
+.arch{position:absolute;inset:4% 10% 0;border-radius:999px 999px 26px 26px;background:linear-gradient(180deg,#E9B9A1 0%,#EDD3BF 38%,#E7DFD3 70%,#DCD2C5 100%);overflow:hidden;box-shadow:inset 0 0 0 10px rgba(245,242,237,.08)}
+.arch::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 30%,rgba(255,240,225,.75),transparent 70%)}
+.arch svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}
+.fc{position:absolute;background:#FFFDFA;color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 20px 40px -18px rgba(20,24,20,.55),0 1px 3px rgba(0,0,0,.08);font-size:.86rem;line-height:1.35;animation:float 7s ease-in-out infinite}
+.fc b{display:block;font-size:.95rem}
+.fc small{color:var(--muted);font-size:.78rem}
+.fc .row{gap:10px;flex-wrap:nowrap}
+.av{width:40px;height:40px;border-radius:50%;background:var(--arena);color:var(--musgo);display:grid;place-items:center;font-weight:750;flex:none}
+.chipx{display:inline-block;background:var(--surface);border-radius:999px;padding:3px 9px;font-weight:600;font-size:.74rem;margin:6px 4px 0 0}
+.fc1{left:-4%;top:16%;width:min(240px,58%);animation-delay:-1s}
+.fc2{right:-2%;top:44%;width:min(210px,50%);animation-delay:-3.5s}
+.fc3{left:4%;bottom:7%;width:min(230px,56%);animation-delay:-5s}
+.fc .bar{height:6px;border-radius:6px;background:var(--surface);margin-top:8px;overflow:hidden}
+.fc .bar i{display:block;height:100%;width:30%;background:var(--musgo);border-radius:6px;animation:eta 6s ease-in-out infinite}
+@keyframes eta{0%{width:20%}70%,100%{width:86%}}
+.ok{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#DFEADF;color:var(--ok);flex:none}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media (max-width:920px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .stage{justify-self:center;max-width:420px;margin-top:8px}
+  .pill{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+  .seg-f.wide,.seg-f:nth-child(4){grid-column:1/-1}
+  .seg-f+.seg-f::before{display:none}
+  .seg-f{background:var(--surface)}
+  .go{grid-column:1/-1;margin:4px 0 0}
+}
 </style>
 <section class="hero" id="reservar">
-  <div class="wrap">
-    <div>
-      <h1>Limpieza para tu casa, reservada en un minuto</h1>
-      <p class="lead">Profesionales revisadas por Hogui en el norte de Quito. Sabes quién llega antes de abrir la puerta.</p>
-      <form class="card book" id="quick" novalidate>
-        <div class="field">
-          <label for="q-sector">¿Dónde es la limpieza?</label>
-          <div class="input-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-            <select class="input" id="q-sector" required><option value="">Elige tu sector</option></select>
-          </div>
+  <div class="hero-in">
+    <div class="wrap">
+      <div>
+        <span class="pilot"><i></i>Piloto abierto en el norte de Quito</span>
+        <h1>Tu casa limpia, con alguien de confianza</h1>
+        <p class="lead">Reserva en minutos. Antes de la visita conoces a tu profesional y sigues su llegada desde el celular.</p>
+        <form class="pill" id="quick" novalidate aria-label="Reservar limpieza">
+          <label class="seg-f wide"><span>Sector</span><select id="q-sector" required><option value="" disabled selected>¿Dónde es?</option></select></label>
+          <label class="seg-f"><span>Día</span><input id="q-date" type="date" required></label>
+          <label class="seg-f"><span>Hora</span><select id="q-time"></select></label>
+          <label class="seg-f"><span>Duración</span><select id="q-plan"><option value="h4">4 horas</option><option value="h8">8 horas</option><option value="mensual">Plan mensual</option></select></label>
+          <button class="btn btn-main go" type="submit" id="q-go">Ver precio</button>
+        </form>
+        <div class="quote" id="q-quote" aria-live="polite"><div><b class="num" id="q-price"></b><small id="q-detail"></small></div><small style="color:#CFC8BD;max-width:22em">Precio final. Pagas por transferencia o Deuna después de confirmar.</small></div>
+        <p class="outside" id="q-out">Todavía no llegamos a tu sector. <a id="q-wa" href="#">Avísame cuando lleguen</a></p>
+        <div class="trust">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Revisadas una por una</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil antes de la visita</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Llegada y salida registradas</span>
         </div>
-        <div class="outside" id="q-out">Todavía no llegamos a tu sector. <a class="link" id="q-wa" href="#">Avísame cuando lleguen</a></div>
-        <div class="two">
-          <div class="field"><label for="q-date">Día</label><input class="input" id="q-date" type="date" required></div>
-          <div class="field"><label for="q-time">Hora</label><select class="input" id="q-time" required></select></div>
-        </div>
-        <div class="field">
-          <span class="label" id="q-plan-l">Duración</span>
-          <div class="seg" role="radiogroup" aria-labelledby="q-plan-l">
-            <input type="radio" name="plan" id="p-h4" value="h4" checked><label for="p-h4">4 horas</label>
-            <input type="radio" name="plan" id="p-h8" value="h8"><label for="p-h8">8 horas</label>
-            <input type="radio" name="plan" id="p-m" value="mensual"><label for="p-m">Plan mensual</label>
-          </div>
-        </div>
-        <div class="quote" id="q-quote" aria-live="polite"><span id="q-detail"></span><b class="num" id="q-price"></b></div>
-        <button class="btn btn-main btn-block" type="submit" id="q-go">Ver precio</button>
-      </form>
-      <p class="under"><a href="cuenta.html">Inicia sesión</a> para ver tus reservas.</p>
-    </div>
+      </div>
 
-    <div class="scene" aria-label="Ilustración animada: una sala que se ordena sola mientras una persona lee en el sofá">
-      <svg viewBox="0 0 600 520" aria-hidden="true">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFDCD8"/><stop offset="1" stop-color="#EEE6D8"/></linearGradient>
-          <linearGradient id="skyd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98E77"/><stop offset="1" stop-color="#EBC9AE"/></linearGradient>
-          <radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#D9826B" stop-opacity=".55"/><stop offset="1" stop-color="#D9826B" stop-opacity="0"/></radialGradient>
-          <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <clipPath id="floor"><rect x="0" y="404" width="600" height="116"/></clipPath>
-        </defs>
-        <rect width="600" height="520" fill="#EFE8DD"/>
-        <rect y="404" width="600" height="116" fill="#DCD2C5"/>
-        <!-- ventana -->
-        <rect x="58" y="70" width="150" height="190" rx="8" fill="url(#sky)"/>
-        <rect class="dusk" x="58" y="70" width="150" height="190" rx="8" fill="url(#skyd)"/>
-        <path d="M133 70v190M58 165h150" stroke="#EFE8DD" stroke-width="8"/>
-        <rect x="52" y="64" width="162" height="202" rx="11" fill="none" stroke="#B9AFA3" stroke-width="6"/>
-        <!-- reloj -->
-        <circle cx="300" cy="96" r="26" fill="#FFFDFA" stroke="#3D4A3C" stroke-width="5"/>
-        <rect class="hand h" x="298" y="80" width="4" height="16" rx="2" fill="#3D4A3C"/>
-        <rect class="hand" x="299" y="76" width="2.5" height="20" rx="1.25" fill="#A9533A"/>
-        <!-- repisa y libros -->
-        <rect x="408" y="178" width="140" height="8" rx="3" fill="#B9AFA3"/>
-        <circle cx="526" cy="160" r="14" fill="#E7DFD3" stroke="#3D4A3C" stroke-width="3"/>
-        <!-- cuadro -->
-        <g class="frame"><path d="M300 150v-12" stroke="#6B625A" stroke-width="2"/><rect x="250" y="150" width="100" height="74" rx="4" fill="#FFFDFA" stroke="#3D4A3C" stroke-width="5"/><path d="M262 210l22-24 16 16 14-12 24 20" fill="none" stroke="#6B7A68" stroke-width="4" stroke-linejoin="round"/><circle cx="326" cy="172" r="7" fill="#D9826B"/></g>
-        <!-- lámpara -->
-        <circle class="glow" cx="520" cy="262" r="120" fill="url(#gl)"/>
-        <path d="M520 410V262" stroke="#2D2A27" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="520" cy="410" rx="22" ry="5" fill="#2D2A27"/>
-        <path d="M492 262h56l-10-40h-36z" fill="#E7DFD3" stroke="#2D2A27" stroke-width="3.5" stroke-linejoin="round"/>
-        <circle class="glow" cx="520" cy="274" r="7" fill="#A9533A"/>
-        <!-- alfombra y piso -->
-        <ellipse cx="300" cy="452" rx="210" ry="30" fill="#E7DFD3"/>
-        <g clip-path="url(#floor)"><rect class="shine" x="0" y="404" width="180" height="116" fill="url(#sh)"/></g>
-        <circle class="dust" cx="140" cy="470" r="5" fill="#B9AFA3" style="animation-delay:2.7s"/>
-        <circle class="dust" cx="210" cy="488" r="4" fill="#B9AFA3" style="animation-delay:2.9s"/>
-        <circle class="dust" cx="330" cy="476" r="6" fill="#B9AFA3" style="animation-delay:3.1s"/>
-        <circle class="dust" cx="420" cy="494" r="4" fill="#B9AFA3" style="animation-delay:3.3s"/>
-        <!-- sofá -->
-        <rect x="140" y="300" width="300" height="70" rx="26" fill="#C9C0B4"/>
-        <rect x="120" y="342" width="340" height="74" rx="28" fill="#B9AFA3"/>
-        <rect x="136" y="412" width="12" height="18" rx="3" fill="#2D2A27"/><rect x="432" y="412" width="12" height="18" rx="3" fill="#2D2A27"/>
-        <g class="cushion"><rect x="160" y="310" width="64" height="48" rx="16" fill="#E7DFD3"/></g>
-        <g class="blanket"><path d="M360 344h70a10 10 0 0 1 10 10v22h-90v-22a10 10 0 0 1 10-10z" fill="#6B7A68"/></g>
-        <!-- persona leyendo -->
-        <path d="M262 346c0-34 16-52 40-52s40 18 40 52z" fill="#3D4A3C"/>
-        <circle cx="302" cy="268" r="24" fill="#C98E77"/>
-        <path d="M278 262c2-18 14-26 26-26 14 0 26 10 24 28-6-8-16-12-26-12s-18 4-24 10z" fill="#2D2A27"/>
-        <path d="M282 322l26 10 34-14" fill="none" stroke="#C98E77" stroke-width="11" stroke-linecap="round"/>
-        <g transform="translate(296 296)"><rect x="0" y="0" width="22" height="30" rx="2" fill="#FFFDFA" stroke="#2D2A27" stroke-width="2.5"/><rect class="page" x="22" y="0" width="22" height="30" rx="2" fill="#FFFDFA" stroke="#2D2A27" stroke-width="2.5"/></g>
-        <!-- mesa con taza -->
-        <rect x="70" y="370" width="54" height="8" rx="3" fill="#2D2A27"/><path d="M80 378v32M114 378v32" stroke="#2D2A27" stroke-width="4"/>
-        <rect x="84" y="350" width="22" height="20" rx="4" fill="#FFFDFA" stroke="#2D2A27" stroke-width="3"/>
-        <g class="steam" fill="none" stroke="#B9AFA3" stroke-width="3" stroke-linecap="round"><path d="M90 340c-4-6 4-10 0-16"/><path d="M100 340c-4-6 4-10 0-16"/></g>
-        <!-- planta -->
-        <rect x="552" y="372" width="30" height="40" rx="6" fill="#A9533A"/>
-        <g><path class="leaf" d="M566 372c-24-22-26-56-10-76" stroke="#3D4A3C" stroke-width="5" fill="none" stroke-linecap="round"/><path class="leaf" d="M568 372c4-34 16-56 30-62" stroke="#3D4A3C" stroke-width="5" fill="none" stroke-linecap="round"/><path class="leaf" d="M567 372c-6-30 0-62 12-80" stroke="#6B7A68" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-        <g class="bk bk1"><rect x="420" y="128" width="16" height="50" rx="3" fill="#3D4A3C"/></g>
-        <g class="bk bk2"><rect x="439" y="136" width="14" height="42" rx="3" fill="#A9533A"/></g>
-        <g class="bk bk3"><rect x="456" y="124" width="18" height="54" rx="3" fill="#6B7A68"/></g>
-        <g class="bk bk4"><rect x="478" y="140" width="12" height="38" rx="3" fill="#B9AFA3"/></g>
-      </svg>
-      <div class="tag"><i></i>Limpieza de 4 horas · jueves 9:00</div>
-      <div class="eta" aria-hidden="true"><div class="av">R</div><div><b>Rosa llega en 12 min</b><span>Revisada por Hogui</span></div></div>
-      <span class="cap">Ilustración</span>
+      <div class="stage" aria-hidden="true">
+        <div class="arch">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">
+            <path d="M0 300V230c60-14 120-18 200-18s140 4 200 18v70z" fill="#CFC4B6"/>
+            <rect x="70" y="170" width="190" height="62" rx="22" fill="#B9AFA3"/><rect x="84" y="146" width="162" height="48" rx="18" fill="#C9C0B4"/>
+            <rect x="98" y="156" width="44" height="30" rx="10" fill="#E7DFD3"/>
+            <path d="M318 232V120" stroke="#3D4A3C" stroke-width="4" stroke-linecap="round"/><path d="M296 122h44l-8-30h-28z" fill="#F5F2ED"/><circle cx="318" cy="130" r="5" fill="#A9533A"/>
+            <rect x="20" y="196" width="26" height="36" rx="5" fill="#A9533A"/><path d="M33 196c-16-16-18-40-6-56M34 196c4-26 14-42 26-46M33 196c-4-22 0-44 8-56" stroke="#3D4A3C" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="fc fc1"><div class="row"><div class="av">R</div><div><b>Rosa</b><small>Revisada por Hogui</small></div></div><div><span class="chipx">Cocina</span><span class="chipx">Planchado</span><span class="chipx">Ventanas</span></div></div>
+        <div class="fc fc2"><b>Llega en 12 min</b><small>Salió hacia tu casa</small><div class="bar"><i></i></div></div>
+        <div class="fc fc3"><div class="row"><span class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><b>Llegó a las 9:02</b><small>Entrada registrada</small></div></div></div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- Cómo funciona -->
 <style>
-.how h2{margin-bottom:10px}
-.how .lead{margin-bottom:36px}
-.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
-.flow li{counter-increment:s;background:var(--card);border-radius:var(--r);padding:20px;display:grid;grid-template-rows:auto auto 1fr;gap:6px;box-shadow:0 1px 2px rgba(45,42,39,.05)}
-.flow li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--musgo);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem;margin-bottom:8px}
-.flow p{color:var(--muted);font-size:.95rem}
-.mini{margin-top:16px;background:var(--bg);border-radius:14px;padding:14px;font-size:.84rem;display:grid;gap:8px;align-self:end}
-.mini .r{display:flex;justify-content:space-between;gap:8px}
-.mini .r span{color:var(--muted)}
-.mini .pill{display:inline-block;background:var(--surface);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem;margin:0 4px 4px 0}
-.mini .bar{height:6px;border-radius:6px;background:var(--surface);overflow:hidden}.mini .bar i{display:block;height:100%;width:70%;background:var(--musgo)}
-@media (max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.flow{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.flow li{scroll-snap-align:start}}
+.how{padding-top:clamp(72px,9vw,120px)}
+.how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,6vw,96px);align-items:center}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;width:100%;padding:18px;border-radius:18px;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.steps button:focus-visible{outline:3px solid var(--terra-l)}
+.steps .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--surface);color:var(--muted);transition:all .2s}
+.steps h3{font-size:1.15rem;margin:5px 0 4px;color:var(--muted);transition:color .2s}
+.steps p{color:var(--muted);font-size:.97rem;max-height:0;overflow:hidden;opacity:0;transition:max-height .35s ease,opacity .3s}
+.steps .on button{background:var(--card);box-shadow:var(--shadow)}
+.steps .on .n{background:var(--musgo);color:#fff}
+.steps .on h3{color:var(--ink)}
+.steps .on p{max-height:120px;opacity:1}
+.prog{height:3px;border-radius:3px;background:var(--surface);margin-top:12px;overflow:hidden;grid-column:2;display:none}
+.on .prog{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--musgo)}
+.on .prog i{animation:fill 5s linear forwards}
+.paused .on .prog i{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.phone{justify-self:center;width:min(320px,82vw);aspect-ratio:9/18.5;background:#1E231D;border-radius:46px;padding:12px;box-shadow:0 50px 80px -40px rgba(30,35,29,.6)}
+.screen{position:relative;height:100%;border-radius:36px;background:var(--bg);overflow:hidden;padding:46px 16px 16px}
+.screen::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:90px;height:26px;border-radius:20px;background:#1E231D}
+.sc-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted)}
+.sc-top img{height:18px}
+.view{position:absolute;inset:84px 16px 16px;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.view.on{opacity:1;transform:none}
+.card-s{background:#FFFDFA;border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(45,42,39,.06)}
+.card-s h4{font-size:1rem;margin-bottom:6px}
+.card-s .kvs{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.82rem}
+.card-s .kvs span{color:var(--muted)}.card-s .kvs b{text-align:right}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.st-ok{background:#DFEADF;color:#2F5D3A}.st-blue{background:#DCE5E8;color:#2E4F5C}
+.big-n{font-size:2.4rem;font-weight:750;letter-spacing:-.03em;line-height:1}
+.mapline{height:120px;border-radius:14px;background:linear-gradient(135deg,#E7DFD3,#EFE8DD);position:relative;overflow:hidden;flex:none}
+.mapline svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{display:grid;gap:8px;font-size:.84rem}
+.tl div{display:flex;justify-content:space-between}
+.tl span{color:var(--muted)}
+.btn-s{display:block;text-align:center;background:var(--musgo);color:#fff;border-radius:12px;padding:12px;font-weight:650;font-size:.88rem}
+.btn-s.light{background:var(--surface);color:var(--ink)}
+@media (max-width:860px){.how-grid{grid-template-columns:minmax(0,1fr)}.phone{width:min(270px,72vw)}}
 </style>
-<section class="how band" id="como-funciona" style="padding-top:clamp(24px,3vw,40px)">
+<section class="how" id="como-funciona">
   <div class="wrap">
-    <h2>Así funciona</h2>
-    <p class="lead">Todo pasa en la web, desde tu celular. No necesitas descargar nada.</p>
-    <ol class="flow">
-      <li><h3>Elige día y horas</h3><p>Indica tu sector, el día y si necesitas 4 u 8 horas.</p>
-        <div class="mini" aria-hidden="true"><div class="r"><span>Jueves</span><b>9:00</b></div><div class="r"><span>Duración</span><b>4 horas</b></div></div></li>
-      <li><h3>Confirma y paga</h3><p>Ves el precio antes de confirmar y pagas por transferencia o Deuna.</p>
-        <div class="mini" aria-hidden="true"><div class="r"><span>Comprobante</span><b>Recibido</b></div><div class="r"><span>Estado</span><b>Confirmada</b></div></div></li>
-      <li><h3>Conoce a tu profesional</h3><p>Te mostramos su perfil, su foto y en qué tareas es más fuerte.</p>
-        <div class="mini" aria-hidden="true"><div><span class="pill">Cocina</span><span class="pill">Planchado</span><span class="pill">Ventanas</span></div></div></li>
-      <li><h3>Sigue su llegada</h3><p>Ves cuándo sale hacia tu casa y queda registrada la hora de entrada y salida.</p>
-        <div class="mini" aria-hidden="true"><div class="r"><span>En camino</span><b>12 min</b></div><div class="bar"><i></i></div></div></li>
-    </ol>
+    <div class="how-grid" id="how">
+      <div>
+        <div class="sec-h"><h2>Así de simple</h2><p>Todo pasa en la web, desde tu celular. No necesitas descargar nada.</p></div>
+        <ol class="steps" id="steps">
+          <li class="on"><button type="button"><span class="n">1</span><span><h3>Reserva en un minuto</h3><p>Eliges sector, día, hora y duración, y ves el precio antes de confirmar.</p></span><span class="prog"><i></i></span></button></li>
+          <li><button type="button"><span class="n">2</span><span><h3>Paga y confirma</h3><p>Transferencia o Deuna. Subes el comprobante y confirmamos tu reserva.</p></span><span class="prog"><i></i></span></button></li>
+          <li><button type="button"><span class="n">3</span><span><h3>Conoce a tu profesional</h3><p>Te mostramos su nombre, su foto y en qué tareas es más fuerte.</p></span><span class="prog"><i></i></span></button></li>
+          <li><button type="button"><span class="n">4</span><span><h3>Sigue su llegada</h3><p>Ves cuándo sale hacia tu casa, y la hora de llegada y salida queda registrada.</p></span><span class="prog"><i></i></span></button></li>
+        </ol>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="sc-top"><img src="assets/hogui-logo.svg" alt=""><span>Mi reserva</span></div>
+          <div class="view on">
+            <div class="card-s"><h4>Nueva reserva</h4><div class="kvs"><span>Sector</span><b>La Carolina</b><span>Día</span><b>Jueves</b><span>Hora</span><b>9:00</b><span>Duración</span><b>4 horas</b></div></div>
+            <div class="card-s"><div class="kvs"><span>Total</span><b>IVA incluido</b></div></div>
+            <span class="btn-s">Confirmar reserva</span>
+          </div>
+          <div class="view">
+            <div class="card-s"><span class="st st-ok">● Confirmada</span><h4 style="margin-top:10px">Pago recibido</h4><p style="font-size:.82rem;color:var(--muted)">Revisamos tu comprobante de transferencia.</p></div>
+            <div class="card-s"><div class="kvs"><span>Código</span><b>B7E4A2</b><span>Jueves</span><b>9:00</b></div></div>
+            <span class="btn-s light">Ver mi reserva</span>
+          </div>
+          <div class="view">
+            <div class="card-s" style="text-align:center"><div class="av" style="width:72px;height:72px;font-size:1.6rem;margin:6px auto 10px">R</div><h4>Rosa</h4><span class="st st-ok">Revisada por Hogui</span><div style="margin-top:8px"><span class="chipx">Cocina</span><span class="chipx">Planchado</span><span class="chipx">Ventanas</span></div></div>
+            <div class="card-s" style="font-size:.82rem;color:var(--muted)">Documentos, referencias, entrevista e inducción completos.</div>
+          </div>
+          <div class="view">
+            <div class="mapline"><svg viewBox="0 0 280 120" preserveAspectRatio="none"><path id="rt" d="M20 96 C 80 96, 90 40, 150 50 S 230 20, 260 30" fill="none" stroke="#B9AFA3" stroke-width="3" stroke-dasharray="6 6"/><circle cx="260" cy="30" r="8" fill="#A9533A"/><circle r="7" fill="#3D4A3C" stroke="#fff" stroke-width="3"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1"><mpath href="#rt"/></animateMotion></circle></svg></div>
+            <div class="card-s"><span class="st st-blue">● En camino</span><div class="big-n" style="margin-top:8px">12 min</div><p style="font-size:.82rem;color:var(--muted)">Rosa salió hacia tu casa</p></div>
+            <div class="card-s tl"><div><span>Llegada</span><b>9:02</b></div><div><span>Salida</span><b>13:04</b></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Qué incluye -->
+<style>
+.inc{padding-top:clamp(72px,9vw,120px)}
+.inc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.area{background:var(--card);border-radius:22px;padding:22px;display:grid;gap:10px;align-content:start;box-shadow:0 1px 2px rgba(45,42,39,.05)}
+.area .ico{width:44px;height:44px;border-radius:14px;background:var(--surface);display:grid;place-items:center;color:var(--musgo)}
+.area h3{font-size:1.08rem}
+.area ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.93rem}
+.area li{display:flex;gap:8px;align-items:flex-start}
+.area li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:#DFEADF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F7A4E' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/11px no-repeat}
+.area .no{color:var(--muted);font-size:.86rem;border-top:1px solid var(--line);padding-top:10px}
+.homes{margin-top:12px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px}
+.homes .panel{display:grid;gap:8px}
+.hrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.97rem}
+.hrow:first-of-type{border-top:0}
+.hrow b{white-space:nowrap}
+.supplies{background:var(--arena);border-radius:var(--r);padding:22px;display:grid;gap:8px;align-content:center}
+@media (max-width:1000px){.inc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.inc-grid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.area{scroll-snap-align:start}.homes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="inc" id="incluye">
+  <div class="wrap">
+    <div class="sec-h reveal"><h2>Qué incluye cada limpieza</h2><p>Trabajamos por horas siguiendo tus prioridades. Lo que no alcance queda anotado para la próxima visita.</p></div>
+    <div class="inc-grid reveal">
+      <article class="area"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4zM7 11V7a5 5 0 0 1 10 0v4"/><path d="M9 15h6"/></svg></span><h3>Cocina</h3><ul><li>Mesones y lavaplatos</li><li>Exterior de electrodomésticos</li><li>Vajilla del día</li></ul><p class="no">No incluye cocinar ni el interior del horno o la refrigeradora, salvo que lo marques como prioridad.</p></article>
+      <article class="area"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/></svg></span><h3>Baños</h3><ul><li>Inodoro y lavabo</li><li>Ducha y espejos</li><li>Pisos</li></ul><p class="no">No incluye tratamiento de moho ni de juntas deterioradas.</p></article>
+      <article class="area"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M5 10V6h14v4"/></svg></span><h3>Dormitorios y sala</h3><ul><li>Tender camas</li><li>Polvo en muebles, repisas y puertas</li><li>Ordenar superficies</li></ul><p class="no">No incluye organizar clósets ni mover muebles pesados.</p></article>
+      <article class="area"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 21h8M6 15h12l-2 6H8z"/></svg></span><h3>Pisos y basura</h3><ul><li>Barrer, aspirar y trapear</li><li>Vaciar basureros y sacar fundas</li><li>Vidrios interiores al alcance</li></ul><p class="no">No incluye encerar, lavar alfombras ni vidrios exteriores o en altura.</p></article>
+    </div>
+    <div class="homes reveal">
+      <div class="panel"><h3>¿Cuántas horas necesito?</h3><div><div class="hrow"><span>Departamento de 1 o 2 dormitorios</span><b>4 horas</b></div><div class="hrow"><span>Departamento de 3 dormitorios</span><b>4 horas o más</b></div><div class="hrow"><span>Casa grande o de dos pisos</span><b>8 horas</b></div></div></div>
+      <div class="supplies"><h3>Los productos los pone tu hogar</h3><p class="muted">Así se usan los que prefieres para tu casa. Si alguno no se debe usar, por ejemplo por alergias, lo indicas al reservar.</p></div>
+    </div>
   </div>
 </section>
 
 <!-- Seguridad -->
 <style>
-.safe{background:var(--musgo);color:#F5F2ED}
-.safe h2{color:#F5F2ED;margin-bottom:12px}
-.safe .lead{color:#D8D2C8;margin-bottom:36px}
-.safe .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,80px);align-items:center}
-.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
-.pts h3{color:#F5F2ED;margin-bottom:6px}
-.pts p{color:#D8D2C8;font-size:.95rem}
-.log{background:var(--card);color:var(--ink);border-radius:22px;padding:24px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
-.log h3{margin-bottom:2px}.log .sub{color:var(--muted);font-size:.86rem;margin-bottom:14px}
-.log ol{list-style:none;margin:0;padding:0}
-.log li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:.95rem}
-.log time{font-weight:700;font-variant-numeric:tabular-nums}
-.log .tagx{font-size:.75rem;color:var(--muted);margin-top:10px}
-@media (max-width:880px){.safe .wrap{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:540px){.pts{grid-template-columns:minmax(0,1fr)}}
+.safe{margin-top:clamp(72px,9vw,120px);background:var(--musgo);color:#F5F2ED}
+.safe h2{color:#F5F2ED}
+.safe .sec-h p{color:#D6D0C6}
+.filters-x{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:f}
+.filters-x li{counter-increment:f;background:rgba(245,242,237,.06);border:1px solid rgba(245,242,237,.1);border-radius:20px;padding:20px 18px;display:grid;gap:6px;align-content:start}
+.filters-x li::before{content:counter(f);width:30px;height:30px;border-radius:50%;background:#F5F2ED;color:var(--musgo);display:grid;place-items:center;font-weight:750;font-size:.9rem;margin-bottom:8px}
+.filters-x h3{color:#F5F2ED;font-size:1.02rem}
+.filters-x p{color:#CFC8BD;font-size:.9rem}
+.filters-x li:last-child{background:#F5F2ED;border-color:#F5F2ED}
+.filters-x li:last-child::before{background:var(--musgo);color:#fff}
+.filters-x li:last-child h3{color:var(--ink)}.filters-x li:last-child p{color:var(--muted)}
+.during{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.during>div{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:20px;background:rgba(245,242,237,.06)}
+.during svg{width:24px;height:24px;color:#A8C9AE;flex:none;margin-top:2px}
+.during h3{color:#F5F2ED;font-size:1rem;margin-bottom:2px}.during p{color:#CFC8BD;font-size:.9rem}
+@media (max-width:1000px){.filters-x{grid-template-columns:repeat(2,minmax(0,1fr))}.filters-x li:last-child{grid-column:1/-1}.during{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="safe band" id="seguridad">
   <div class="wrap">
-    <div>
-      <h2>Sabes quién entra a tu casa</h2>
-      <p class="lead">Dejar entrar a alguien a tu hogar requiere confianza. Cada servicio deja un registro claro.</p>
-      <div class="pts">
-        <div><h3>Revisión una por una</h3><p>Documentos, referencias, entrevista e inducción antes del primer servicio.</p></div>
-        <div><h3>Perfil antes de la visita</h3><p>Nombre, foto y habilidades de quien va a tu casa.</p></div>
-        <div><h3>Llegada y salida registradas</h3><p>Queda la hora exacta en que empezó y terminó el servicio.</p></div>
-        <div><h3>Botón de ayuda</h3><p>Si algo no va bien durante el servicio, nos avisas desde tu cuenta.</p></div>
-      </div>
-    </div>
-    <div class="log" aria-label="Ejemplo de registro de un servicio">
-      <h3>Registro del servicio</h3>
-      <p class="sub">Jueves · Limpieza de 4 horas</p>
-      <ol><li><time>8:48</time><span>Rosa sale hacia tu casa</span></li><li><time>9:02</time><span>Llegada registrada</span></li><li><time>13:04</time><span>Salida registrada</span></li></ol>
-      <p class="tagx">Ejemplo ilustrativo</p>
+    <div class="sec-h reveal"><h2>Nadie entra a tu casa sin pasar 5 filtros</h2><p>Cuidamos a quién dejas entrar a tu hogar. Cada profesional completa este proceso antes de su primer servicio.</p></div>
+    <ol class="filters-x reveal">
+      <li><h3>Documentos</h3><p>Cédula y certificado de antecedentes penales.</p></li>
+      <li><h3>Referencias</h3><p>Llamamos a empleadores anteriores.</p></li>
+      <li><h3>Entrevista</h3><p>Conversamos con cada persona, una por una.</p></li>
+      <li><h3>Inducción</h3><p>Formación y firma del código de conducta.</p></li>
+      <li><h3>Perfil activo</h3><p>Con foto y habilidades revisadas. Recién ahí puede recibir servicios.</p></li>
+    </ol>
+    <div class="during reveal">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><h3>Aviso de llegada</h3><p>Sabes cuándo sale hacia tu casa y cuánto falta.</p></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><h3>Entrada y salida registradas</h3><p>Queda la hora exacta de inicio y fin del servicio.</p></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><h3>Botón de ayuda</h3><p>Si algo no va bien durante el servicio, nos avisas al instante.</p></span></div>
     </div>
   </div>
 </section>
 
-<!-- Zonas y profesionales -->
+<!-- Lo que escuchamos -->
 <style>
-.duo .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.duo .panel{display:grid;gap:12px;align-content:start;padding:clamp(24px,3vw,36px)}
-.duo h2{font-size:clamp(1.5rem,2.6vw,1.9rem)}
-.duo ul{list-style:none;margin:6px 0 0;padding:0;display:grid}
-.duo li{padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
-.duo li span{color:var(--muted);font-size:.88rem;white-space:nowrap}
-.duo .btn{justify-self:start;margin-top:8px}
-@media (max-width:820px){.duo .wrap{grid-template-columns:minmax(0,1fr)}}
+.heard .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px);align-items:start}
+.heard .big{font-size:clamp(4rem,10vw,7rem);font-weight:750;letter-spacing:-.05em;line-height:.9;color:var(--musgo)}
+.heard .big small{display:block;font-size:1.05rem;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:14px;line-height:1.5;max-width:22em}
+.qa{list-style:none;margin:0;padding:0;display:grid}
+.qa li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.qa li:last-child{border-bottom:1px solid var(--line)}
+.qa q{font-size:1.08rem;font-weight:600}
+.qa li>span{color:var(--muted)}
+.qa .lbl{display:block;font-size:.8rem;font-weight:650;color:var(--terra);margin-bottom:4px}
+@media (max-width:860px){.heard .wrap{grid-template-columns:minmax(0,1fr)}.qa li{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
-<section class="duo band" style="padding-bottom:0">
+<section class="heard band" id="por-que">
   <div class="wrap">
-    <div class="panel" id="zonas">
-      <h2>Dónde estamos</h2>
-      <p class="muted">Empezamos con un grupo pequeño de hogares en el norte de Quito.</p>
-      <ul id="zone-list"></ul>
+    <div class="reveal"><h2 style="margin-bottom:22px">Diseñado escuchando a Quito</h2><div class="big num">121<small>hogares del norte de Quito respondieron nuestra encuesta. También conversamos con profesionales de limpieza.</small></div></div>
+    <ul class="qa reveal">
+      <li><div><span class="lbl">Nos dijeron los hogares</span><q>Me da miedo dejar entrar a un desconocido</q></div><span>Ves el perfil de tu profesional antes de la visita, y cada entrada y salida queda registrada.</span></li>
+      <li><div><span class="lbl">Nos dijeron los hogares</span><q>¿Qué se hace exactamente en cuatro horas?</q></div><span>Escribimos qué incluye cada limpieza, y tú marcas tus prioridades.</span></li>
+      <li><div><span class="lbl">Nos dijeron las profesionales</span><q>Las apps cobran demasiada comisión</q></div><span>Cobramos una comisión baja y fija, para que el trabajo bien hecho se pague bien.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Plan mensual y zonas -->
+<style>
+.plan .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:14px}
+.plan-card{background:var(--arena);border-radius:28px;padding:clamp(26px,4vw,44px);display:grid;gap:14px;align-content:start}
+.plan-card h2{font-size:clamp(1.7rem,3vw,2.2rem)}
+.plan-card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan-card li{display:flex;gap:10px}
+.plan-card li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--musgo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan-card .btn{justify-self:start;margin-top:6px}
+.zones{background:var(--card);border-radius:28px;padding:clamp(26px,4vw,36px);display:grid;gap:8px;align-content:start}
+.zones ul{list-style:none;margin:6px 0 0;padding:0}
+.zones li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.95rem}
+.zones .tag{font-size:.78rem;font-weight:650;padding:3px 10px;border-radius:999px;white-space:nowrap;align-self:center}
+.t-on{background:#DFEADF;color:#2F5D3A}.t-soon{background:var(--surface);color:var(--muted)}
+@media (max-width:860px){.plan .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="plan">
+  <div class="wrap">
+    <div class="plan-card reveal">
+      <h2>Plan mensual: tu casa en orden cada semana</h2>
+      <ul><li>4 visitas de 4 horas, una por semana</li><li>El mismo día y la misma hora</li><li>La misma profesional, que ya conoce tu casa</li></ul>
+      <a class="btn btn-dark" href="#reservar" data-plan="mensual">Ver precio del plan</a>
     </div>
-    <div class="panel" style="background:var(--arena)">
-      <h2>¿Limpias casas? Trabaja con Hogui</h2>
-      <p class="muted">Servicios cerca de donde vives, un perfil que muestra lo que sabes hacer y respaldo en cada visita.</p>
-      <a class="btn btn-dark" href="profesionales.html">Conocer más</a>
+    <div class="zones reveal" id="zonas"><h3>Dónde estamos</h3><ul id="zone-list"></ul></div>
+  </div>
+</section>
+
+<!-- Profesionales -->
+<style>
+.pros-b{padding-top:14px}
+.pros-in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;background:var(--card);border-radius:28px;padding:clamp(26px,4vw,40px);box-shadow:0 1px 2px rgba(45,42,39,.05)}
+.pros-in h2{font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:6px}
+</style>
+<section class="pros-b">
+  <div class="wrap">
+    <div class="pros-in reveal">
+      <div><h2>¿Limpias casas? Trabaja con Hogui</h2><p class="muted">Servicios cerca de donde vives, comisión baja y fija, y respaldo en cada visita.</p></div>
+      <a class="btn btn-ghost" href="profesionales.html">Conocer más</a>
     </div>
   </div>
 </section>
 
 <!-- Preguntas -->
 <style>
-.faq h2{margin-bottom:24px}
-.faq details{border-top:1px solid var(--line);max-width:820px}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,5vw,80px)}
+.faq details{border-top:1px solid var(--line)}
 .faq details:last-of-type{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:600;font-size:1.05rem}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--musgo);transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary::after{content:"";flex:none;width:10px;height:10px;margin:6px 4px 0 0;border-right:2px solid var(--musgo);border-bottom:2px solid var(--musgo);transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg)}
 .faq details p{color:var(--muted);padding:0 0 20px;max-width:62ch}
+@media (max-width:860px){.faq .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="faq band" id="preguntas">
   <div class="wrap">
-    <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Cuánto cuesta?</summary><p>Depende de las horas que elijas. Ves el precio exacto, con IVA incluido, antes de confirmar la reserva.</p></details>
-    <details><summary>¿Necesito crear una cuenta?</summary><p>Sí, para confirmar la reserva. Solo escribes tu correo y te enviamos un código de 6 dígitos. No hay contraseñas.</p></details>
-    <details><summary>¿Cómo pago?</summary><p>Por transferencia o con Deuna antes del servicio. Subes el comprobante en tu cuenta y te confirmamos la reserva.</p></details>
-    <details><summary>¿Tengo que tener productos de limpieza?</summary><p>Sí. Los productos de limpieza los pone el hogar, así se usan los que prefieres para tu casa.</p></details>
-    <details><summary>¿Cómo eligen a las profesionales?</summary><p>Cada profesional pasa por una revisión de documentos y referencias, una entrevista y una inducción antes de su primer servicio.</p></details>
-    <details><summary>¿Qué pasa si algo no sale bien?</summary><p>Durante el servicio puedes avisarnos con el botón de ayuda de tu cuenta. También puedes escribirnos a hola@hogui.app.</p></details>
+    <div><h2>Preguntas frecuentes</h2><p class="muted" style="margin-top:10px">¿Otra duda? Escríbenos a <a class="link" href="mailto:hola@hogui.app">hola@hogui.app</a>.</p></div>
+    <div>
+      <details><summary>¿Cuánto cuesta?</summary><p>Depende de la duración. Ves el precio exacto, con IVA incluido, apenas eliges sector, día y horas, antes de confirmar.</p></details>
+      <details><summary>¿Necesito crear una cuenta?</summary><p>Sí, para confirmar. Escribes tu correo y te enviamos un código. No hay contraseñas.</p></details>
+      <details><summary>¿Cómo pago?</summary><p>Por transferencia o con Deuna antes del servicio. Subes el comprobante en tu cuenta y confirmamos la reserva.</p></details>
+      <details><summary>¿Puedo cancelar?</summary><p>Sí. Una reserva pendiente de pago se cancela en cualquier momento, y una confirmada hasta 24 horas antes, desde tu cuenta.</p></details>
+      <details><summary>¿Qué pasa si algo no sale bien?</summary><p>Durante el servicio tienes un botón de ayuda en tu cuenta. Nos llega el aviso y te contactamos.</p></details>
+    </div>
   </div>
 </section>
 
 <!-- Cierre -->
-<section class="band" style="background:var(--arena);text-align:center">
-  <div class="wrap">
-    <h2 style="max-width:16em;margin:0 auto 14px">Más tiempo para vivir mejor</h2>
-    <p class="lead" style="margin:0 auto 26px">Reserva tu primera limpieza y vuelve a una casa en calma.</p>
-    <a class="btn btn-main" href="#reservar">Reservar ahora</a>
+<section style="padding:0 max(2vw,12px) clamp(12px,2vw,20px)">
+  <div style="background:var(--musgo);border-radius:32px;padding:clamp(48px,8vw,96px) max(5vw,20px);text-align:center;color:#F5F2ED">
+    <h2 style="color:#F5F2ED;max-width:14em;margin:0 auto 14px;font-size:clamp(2rem,4.4vw,3.2rem)">Más tiempo para vivir mejor</h2>
+    <p style="color:#D6D0C6;max-width:30em;margin:0 auto 28px">Reserva tu primera limpieza y vuelve a una casa en calma.</p>
+    <a class="btn btn-main" href="#reservar">Reservar limpieza</a>
   </div>
 </section>
 </main>
 
+<style>
+.sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none;transform:translateY(140%);transition:transform .3s ease}
+.sticky-cta.show{transform:none}
+.sticky-cta .btn{width:100%;min-height:54px;border-radius:16px;box-shadow:0 16px 30px -12px rgba(0,0,0,.45)}
+@media (max-width:760px){.sticky-cta{display:block}}
+</style>
+<div class="sticky-cta" id="sticky"><a class="btn btn-main" href="#reservar">Reservar limpieza</a></div>
+
 <footer class="foot"><div class="wrap">
-  <div class="brand"><img src="assets/hogui-logo-claro.svg" alt="hogui" width="78" height="28"><p>Servicios para el hogar en Quito, Ecuador.</p></div>
+  <div class="brand"><img src="assets/hogui-logo-claro.svg" alt="hogui" width="78" height="28"><p>Más tiempo para vivir mejor. Servicios para el hogar en Quito, Ecuador.</p></div>
   <div><h3>Hogares</h3><ul><li><a href="#reservar">Reservar</a></li><li><a href="cuenta.html">Mi cuenta</a></li><li><a href="#preguntas">Preguntas</a></li></ul></div>
   <div><h3>Profesionales</h3><ul><li><a href="profesionales.html">Trabaja con Hogui</a></li><li><a href="pro.html">Portal de profesionales</a></li></ul></div>
   <div><h3>Contacto</h3><ul><li><a href="mailto:hola@hogui.app">hola@hogui.app</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="terminos.html">Términos</a></li></ul></div>
@@ -339,41 +422,52 @@
 <script src="assets/app.js"></script>
 <script>
 {
-  const { C, $, esc, money, todayISO, wa } = H;
-  const sel = $('#q-sector'), date = $('#q-date'), time = $('#q-time');
-  sel.innerHTML += C.SECTORES.map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('') + '<option value="otro">Otro sector</option>';
+  const { C, $, $$, esc, money, todayISO, wa } = H;
+  const sel = $('#q-sector'), date = $('#q-date'), time = $('#q-time'), plan = $('#q-plan');
+  sel.insertAdjacentHTML('beforeend', C.SECTORES.map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('') + '<option value="otro">Otro sector</option>');
   date.min = todayISO(1); date.value = todayISO(1);
-  const plan = () => document.querySelector('input[name=plan]:checked').value;
-  const fillTimes = () => {
-    const opts = plan() === 'h8' ? C.HORAS_INICIO.slice(0, 2) : C.HORAS_INICIO;
-    const cur = time.value; time.innerHTML = opts.map(h => `<option>${h}</option>`).join('');
-    if (opts.includes(cur)) time.value = cur;
-  };
+  const fillTimes = () => { const o = plan.value === 'h8' ? C.HORAS_INICIO.slice(0, 2) : C.HORAS_INICIO; const c = time.value; time.innerHTML = o.map(h => `<option>${h}</option>`).join(''); time.value = o.includes(c) ? c : (o.includes('09:00') ? '09:00' : o[0]); };
   fillTimes();
-  $('#zone-list').innerHTML = C.SECTORES.map(s => `<li><b>${esc(s.nombre)}</b><span>Disponible</span></li>`).join('') + C.PROXIMAMENTE.map(z => `<li>${esc(z)}<span>Próximamente</span></li>`).join('');
   let shown = false;
   const update = () => {
     const out = sel.value === 'otro';
     $('#q-out').classList.toggle('show', out);
     $('#q-wa').href = wa('Hola, Hogui. Quiero que me avisen cuando lleguen a mi sector: ');
-    $('#q-go').disabled = out;
     if (!shown || out || !sel.value) { $('#q-quote').classList.remove('show'); return; }
-    const p = C.PLANES[plan()];
+    const p = C.PLANES[plan.value];
     $('#q-price').textContent = money(p.precio);
-    $('#q-detail').textContent = p.nombre + (plan() === 'mensual' ? ' · 4 visitas' : '') + ' · IVA incluido';
+    $('#q-detail').textContent = p.nombre + (plan.value === 'mensual' ? ' · 4 visitas' : '') + ' · IVA incluido';
     $('#q-quote').classList.add('show');
   };
-  document.querySelectorAll('input[name=plan]').forEach(r => r.addEventListener('change', () => { fillTimes(); update(); }));
+  plan.addEventListener('change', () => { fillTimes(); update(); });
   [sel, date, time].forEach(el => el.addEventListener('change', update));
+  const goNext = () => location.href = 'reservar.html?' + new URLSearchParams({ s: sel.value, d: date.value, t: time.value, p: plan.value });
   $('#quick').addEventListener('submit', e => {
     e.preventDefault();
-    if (!sel.value) { sel.focus(); H.toast('Elige tu sector para ver el precio.'); return; }
+    if (!sel.value) { sel.focus(); try { sel.showPicker(); } catch (x) {} H.toast('Elige tu sector para ver el precio.'); return; }
+    if (sel.value === 'otro') return;
     if (!date.value || date.value < date.min) { date.focus(); H.toast('Elige un día a partir de mañana.'); return; }
-    if (!shown) { shown = true; update(); $('#q-go').textContent = 'Continuar con la reserva'; return; }
-    const q = new URLSearchParams({ s: sel.value, d: date.value, t: time.value, p: plan() });
-    location.href = 'reservar.html?' + q;
+    if (!shown) { shown = true; update(); $('#q-go').textContent = 'Continuar'; return; }
+    goNext();
   });
-  update();
+  $$('[data-plan]').forEach(a => a.addEventListener('click', () => { plan.value = a.dataset.plan; fillTimes(); update(); }));
+  $('#zone-list').innerHTML = C.SECTORES.map(s => `<li><span>${esc(s.nombre)}</span><span class="tag t-on">Disponible</span></li>`).join('') + C.PROXIMAMENTE.map(z => `<li><span class="muted">${esc(z)}</span><span class="tag t-soon">Próximamente</span></li>`).join('');
+  // Pasos interactivos
+  const steps = $$('#steps li'), views = $$('.view'); let cur = 0, timer;
+  const show = i => { cur = i; steps.forEach((s, k) => { s.classList.toggle('on', k === i); const b = s.querySelector('.prog i'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); views.forEach((v, k) => v.classList.toggle('on', k === i)); };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loop = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => show((cur + 1) % steps.length), 5000); };
+  steps.forEach((s, i) => s.querySelector('button').addEventListener('click', () => { show(i); loop(); }));
+  const how = $('#how');
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { show(cur); loop(); } else clearInterval(timer); }, { threshold: .3 }).observe(how);
+  how.addEventListener('mouseenter', () => { clearInterval(timer); how.classList.add('paused'); });
+  how.addEventListener('mouseleave', () => { how.classList.remove('paused'); loop(); });
+  // Aparición suave
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  $$('.reveal').forEach(el => io.observe(el));
+  // Botón fijo en el celular
+  const sticky = $('#sticky');
+  new IntersectionObserver(([e]) => sticky.classList.toggle('show', !e.isIntersecting), { threshold: 0 }).observe($('#quick'));
 }
 </script>
 </body>
