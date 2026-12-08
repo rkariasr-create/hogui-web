@@ -4,309 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trabaja con Hogui · Profesionales de limpieza en Quito</title>
-<meta name="claude:search" content="Landing page de Hogui para reclutar profesionales de limpieza en el norte de Quito. Explica cuánto gana la profesional por servicio, cómo se postula paso a paso, qué respaldo recibe y preguntas frecuentes, con un botón para postular por WhatsApp. Estilo minimalista y cálido en verde musgo, beige y terracota.">
-<meta name="description" content="¿Limpias casas? Trabaja con Hogui en el norte de Quito. Te quedas con el 85% de cada servicio, sin costo de registro. Postula por WhatsApp.">
-<link rel="canonical" href="https://hogui.app/profesionales.html">
-<meta name="theme-color" content="#3D4A3C">
+<meta name="claude:search" content="Página de Hogui para reclutar profesionales de limpieza en el norte de Quito. Explica los beneficios de trabajar con Hogui, el respaldo en cada visita y los pasos para postular creando una cuenta. Estilo minimalista tipo Uber en verde musgo y beige.">
+<meta name="description" content="¿Limpias casas? Trabaja con Hogui en el norte de Quito: servicios cerca de donde vives, un perfil con tus habilidades y respaldo en cada visita. Postula en línea.">
+<link rel="canonical" href="https://hogui.app/profesionales">
+<meta name="theme-color" content="#F5F2ED">
 <link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Hogui">
-<meta property="og:locale" content="es_EC">
-<meta property="og:url" content="https://hogui.app/profesionales.html">
-<meta property="og:title" content="Trabaja con Hogui">
-<meta property="og:description" content="Limpia casas cerca de donde vives y quédate con el 85% de cada servicio. Sin costo de registro.">
-<meta property="og:image" content="https://hogui.app/assets/og-profesionales.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hogui"><meta property="og:locale" content="es_EC">
+<meta property="og:url" content="https://hogui.app/profesionales"><meta property="og:title" content="Trabaja con Hogui">
+<meta property="og:description" content="Limpia casas cerca de donde vives, con respaldo en cada visita. Postula en línea.">
+<meta property="og:image" content="https://hogui.app/assets/og-profesionales.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
-<style>
-.logo .dark{display:none}
-:root[data-theme=dark] .logo .light{display:none}:root[data-theme=dark] .logo .dark{display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo .light{display:none}:root:not([data-theme=light]) .logo .dark{display:block}}
-</style>
-<!-- Medición (Meta Pixel y Google Analytics 4): se agrega aquí cuando estén creadas las cuentas. -->
 </head>
 <body>
-
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Hogui, inicio">
-      <img class="light" src="assets/hogui-logo.svg" alt="hogui" width="83" height="30">
-      <img class="dark" src="assets/hogui-logo-claro.svg" alt="hogui" width="83" height="30">
-    </a>
-    <nav class="nav" aria-label="Secciones">
-      <a href="#ganancias">Cuánto ganas</a>
-      <a href="#postular">Cómo postular</a>
-      <a href="#preguntas">Preguntas</a>
-      <a href="index.html">Busco limpieza</a>
-    </nav>
-    <a class="btn btn-brand" href="#postular" data-wa="pro">Postular</a>
-  </div>
-</header>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
+  <nav class="nav" aria-label="Secciones"><a href="#beneficios">Beneficios</a><a href="#postular">Cómo postular</a><a href="index.html">Busco limpieza</a></nav>
+  <div class="top-actions"><a class="text" href="pro.html">Iniciar sesión</a><a class="btn btn-dark" href="pro.html">Postular</a></div>
+</div></header>
 
 <main>
-<!-- Portada -->
 <style>
-.hero{padding-block:clamp(36px,6vw,80px) 0;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,72px);align-items:end}
-.hero-text{padding-bottom:clamp(40px,7vw,110px)}
-.hero h1{color:var(--brand);margin-bottom:22px}
-.hero .lead{margin-bottom:32px}
-.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
-.hero-cta .link{font-weight:600;color:var(--brand);text-underline-offset:4px}
-.hero .note{margin-top:22px;max-width:30em}
-.scene{position:relative;align-self:end;max-width:520px;width:100%;justify-self:end;margin:0}
-.scene svg{width:100%;height:auto}
-.paycard{position:absolute;left:-3%;bottom:18%;width:min(270px,62%);background:light-dark(#FFFCF8,#2C362B);border-radius:20px;padding:18px;box-shadow:0 18px 40px -18px rgba(45,42,39,.45),0 2px 6px rgba(45,42,39,.08);font-size:.9rem;line-height:1.35}
-.paycard .when{color:var(--muted);font-size:.8rem}
-.paycard .what{font-weight:650;margin:2px 0 12px}
-.paycard dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding-top:12px;border-top:1px solid var(--line)}
-.paycard dt{color:var(--muted)}
-.paycard dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
-.paycard .you{color:var(--brand);font-size:1.25rem;font-weight:700}
-.scene figcaption{position:absolute;right:calc(3.8% + 6px);bottom:10px;font-size:.72rem;color:#6B625A;background:rgba(245,242,237,.85);padding:2px 8px;border-radius:999px}
-@media (max-width:820px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr)}
-  .hero-text{padding-bottom:0}
-  .scene{justify-self:center;max-width:440px}
-  .paycard{left:-2%;bottom:14%;width:min(250px,64%)}
-}
+.hero{padding-block:clamp(28px,5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{margin-bottom:16px}
+.hero .lead{margin-bottom:28px}
+.hero .row{gap:14px 20px}
+.stage{position:relative;border-radius:28px;background:var(--arena);aspect-ratio:1/0.9;overflow:hidden;display:grid;place-items:center;padding:24px}
+.pcard{width:min(320px,88%);padding:20px;display:grid;gap:12px;animation:rise .6s ease .2s both}
+.pcard .who{display:flex;gap:12px;align-items:center}
+.pcard .av{width:52px;height:52px;border-radius:50%;background:var(--musgo);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem}
+.pcard .pill{display:inline-block;background:var(--surface);border-radius:999px;padding:4px 11px;font-weight:600;font-size:.8rem;margin:0 4px 6px 0}
+.pcard .r{display:flex;justify-content:space-between;font-size:.9rem;padding-top:10px;border-top:1px solid var(--line)}
+.pcard .r span{color:var(--muted)}
+.chipf{position:absolute;background:var(--card);border-radius:999px;padding:8px 14px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow)}
+.chipf.a{left:6%;top:10%;animation:rise .6s ease .8s both}.chipf.b{right:6%;bottom:12%;animation:rise .6s ease 1.2s both}
+.chipf i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="hero" id="inicio">
+<section class="hero">
   <div class="wrap">
-    <div class="hero-text">
+    <div>
       <h1>Limpia casas cerca de donde vives</h1>
       <p class="lead">Hogui te conecta con hogares del norte de Quito. Tú haces un buen trabajo; nosotros te traemos clientes y te respaldamos en cada visita.</p>
-      <div class="hero-cta">
-        <a class="btn btn-main" href="#postular" data-wa="pro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>
-          Postular por WhatsApp
-        </a>
-        <a class="link" href="#ganancias">Ver cuánto ganas</a>
-      </div>
-      <p class="note">Registrarte no cuesta nada. Buscamos profesionales para el piloto en el norte de Quito.</p>
+      <div class="row"><a class="btn btn-main" href="pro.html">Postular ahora</a><a class="link" href="#postular">Ver cómo postular</a></div>
+      <p class="hint" style="margin-top:18px">Registrarte no cuesta nada. Cuando creas tu cuenta te mostramos cuánto ganas por cada servicio.</p>
     </div>
-
-    <figure class="scene" aria-label="Ilustración: una puerta en arco que deja ver una sala tranquila">
-      <svg viewBox="0 0 520 600" role="img" aria-hidden="true">
-        <defs>
-          <clipPath id="room"><path d="M64 600V284a196 196 0 0 1 392 0v316Z"/></clipPath>
-          <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(352 300) scale(150)"><stop offset="0" stop-color="#D9826B" stop-opacity=".55"/><stop offset=".45" stop-color="#E7B9A3" stop-opacity=".22"/><stop offset="1" stop-color="#E7DFD3" stop-opacity="0"/></radialGradient>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9A48E"/><stop offset="1" stop-color="#EFD9C8"/></linearGradient>
-        </defs>
-        <path d="M20 600V284a240 240 0 0 1 480 0v316Z" fill="#3D4A3C"/>
-        <g clip-path="url(#room)">
-          <rect x="0" y="0" width="520" height="600" fill="#EDE6DB"/>
-          <rect x="0" y="470" width="520" height="130" fill="#D9CFC2"/>
-          <rect x="120" y="150" width="140" height="170" rx="6" fill="url(#sky)"/>
-          <path d="M190 150v170M120 235h140" stroke="#EDE6DB" stroke-width="8"/>
-          <rect x="114" y="144" width="152" height="182" rx="9" fill="none" stroke="#B9AFA3" stroke-width="6"/>
-          <circle cx="352" cy="300" r="150" fill="url(#glow)"/>
-          <ellipse cx="250" cy="540" rx="190" ry="26" fill="#E7DFD3"/>
-          <rect x="96" y="388" width="250" height="96" rx="30" fill="#B9AFA3"/>
-          <rect x="112" y="352" width="218" height="70" rx="26" fill="#C9C0B4"/>
-          <rect x="128" y="372" width="62" height="44" rx="16" fill="#E7DFD3"/>
-          <rect x="116" y="482" width="10" height="20" rx="3" fill="#2D2A27"/>
-          <rect x="316" y="482" width="10" height="20" rx="3" fill="#2D2A27"/>
-          <path d="M370 500V250" stroke="#2D2A27" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="370" cy="502" rx="26" ry="6" fill="#2D2A27"/>
-          <path d="M336 252h68l-12-46h-44Z" fill="#E7DFD3" stroke="#2D2A27" stroke-width="4" stroke-linejoin="round"/>
-          <circle cx="370" cy="268" r="9" fill="#A9533A"/>
-          <rect x="414" y="430" width="34" height="46" rx="6" fill="#2D2A27"/>
-          <path d="M431 432c-30-30-38-74-20-100M431 432c4-44 22-74 44-82M431 432c-10-40-2-80 16-96" stroke="#3D4A3C" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <ellipse cx="410" cy="336" rx="12" ry="22" fill="#3D4A3C" transform="rotate(-24 410 336)"/>
-          <ellipse cx="470" cy="354" rx="12" ry="22" fill="#3D4A3C" transform="rotate(36 470 354)"/>
-          <ellipse cx="446" cy="338" rx="10" ry="20" fill="#56634F" transform="rotate(8 446 338)"/>
-          <rect x="60" y="440" width="44" height="44" rx="6" fill="#C9C0B4"/>
-          <rect x="70" y="426" width="22" height="14" rx="4" fill="#F5F2ED" stroke="#2D2A27" stroke-width="3"/>
-        </g>
-      </svg>
-      <div class="paycard" aria-hidden="true">
-        <div class="when">Servicio de 4 horas</div>
-        <div class="what">El hogar paga $25</div>
-        <dl>
-          <dt>Comisión Hogui</dt><dd>15%</dd>
-          <dt>Recibes</dt><dd class="you">$18,48</dd>
-        </dl>
+    <div class="stage" aria-hidden="true">
+      <div class="card pcard">
+        <div class="who"><div class="av">M</div><div><b>Marta</b><div class="hint">Profesional revisada por Hogui</div></div></div>
+        <div><span class="pill">Cocina</span><span class="pill">Planchado</span><span class="pill">Ventanas</span><span class="pill">Ordenar closets</span></div>
+        <div class="r"><span>Próximo servicio</span><b>Jueves, 9:00</b></div>
+        <div class="r"><span>Zona</span><b>El Batán</b></div>
       </div>
-      <figcaption>Ejemplo con el precio de lanzamiento</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- Ganancias -->
-<style>
-.earn{background:var(--band);color:var(--on-band)}
-.earn .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(36px,6vw,88px);align-items:center}
-.earn .big{font-family:var(--sans);font-weight:700;font-size:clamp(5rem,13vw,9rem);line-height:.9;letter-spacing:-.03em;color:var(--on-band);font-variant-numeric:tabular-nums}
-.earn .big small{display:block;font-size:1.1rem;font-weight:500;letter-spacing:0;color:#D8D2C8;margin-top:14px}
-.earn h2{margin-bottom:16px}
-.earn p{color:#D8D2C8;margin-bottom:14px;max-width:36em}
-.earn table{width:100%;border-collapse:collapse;margin-top:22px;font-variant-numeric:tabular-nums}
-.earn th,.earn td{text-align:left;padding:12px 0;border-top:1px solid #56634F;font-weight:500}
-.earn th{color:#BDB6AB;font-size:.88rem;font-weight:600}
-.earn td:last-child,.earn th:last-child{text-align:right;white-space:nowrap}
-.earn td b{color:var(--on-band)}
-@media (max-width:820px){.earn .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="earn band" id="ganancias">
-  <div class="wrap">
-    <div class="big">85%<small>de cada servicio es para ti</small></div>
-    <div>
-      <h2>Una comisión baja que no cambia</h2>
-      <p>Hogui cobra una comisión fija del 15%. No cobramos registro ni mensualidad, y la comisión no sube después.</p>
-      <table>
-        <thead><tr><th>Servicio</th><th>El hogar paga</th><th>Tú recibes</th></tr></thead>
-        <tbody>
-          <tr><td>4 horas</td><td>$25</td><td><b>$18,48</b></td></tr>
-          <tr><td>8 horas</td><td>$46</td><td><b>$34,00</b></td></tr>
-        </tbody>
-      </table>
-      <p class="note" style="color:#BDB6AB;margin-top:12px">Precios del piloto con IVA incluido. La comisión se calcula sobre el valor sin IVA.</p>
+      <div class="chipf a"><i></i>Servicio cerca de tu casa</div>
+      <div class="chipf b">Llegada registrada · 9:02</div>
     </div>
   </div>
 </section>
 
-<!-- Respaldo -->
 <style>
-.back h2{color:var(--brand);max-width:15em;margin-bottom:clamp(32px,5vw,52px)}
-.back-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,72px)}
-.back-grid div{padding:24px 0;border-top:1px solid var(--line)}
-.back-grid h3{margin-bottom:6px}
-.back-grid p{color:var(--muted)}
-@media (max-width:700px){.back-grid{grid-template-columns:minmax(0,1fr)}}
+.ben h2{margin-bottom:28px}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bgrid div{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:0 1px 2px rgba(45,42,39,.05)}
+.bgrid h3{margin-bottom:6px}
+.bgrid p{color:var(--muted);font-size:.95rem}
+@media (max-width:980px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.bgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="back band" id="respaldo">
+<section class="ben band" id="beneficios" style="padding-top:clamp(24px,3vw,40px)">
   <div class="wrap">
     <h2>Trabajas con respaldo, no sola</h2>
-    <div class="back-grid">
-      <div><h3>Servicios en tu zona</h3><p>Buscamos que trabajes en hogares cerca de donde vives, para que gastes menos tiempo y pasaje.</p></div>
-      <div><h3>Tu perfil habla por ti</h3><p>Los hogares ven tus habilidades, como cocina, planchado o ventanas, y te eligen por ellas.</p></div>
-      <div><h3>Una lista clara de tareas</h3><p>Sabes qué incluye cada servicio. Si te piden algo que no está en la lista, puedes decir que no con amabilidad y Hogui te respalda.</p></div>
-      <div><h3>Cada visita queda registrada</h3><p>La hora de llegada y de salida queda guardada, y la app tiene un botón de ayuda si algo no va bien.</p></div>
+    <div class="bgrid">
+      <div><h3>Comisión justa y fija</h3><p>Sin costo de registro ni mensualidad. Ves cuánto ganas por servicio apenas creas tu cuenta.</p></div>
+      <div><h3>Servicios en tu zona</h3><p>Buscamos que trabajes cerca de donde vives, para que gastes menos tiempo y pasaje.</p></div>
+      <div><h3>Tu perfil habla por ti</h3><p>Los hogares ven tus habilidades antes de la visita y saben quién llega.</p></div>
+      <div><h3>Lista clara de tareas</h3><p>Sabes qué incluye cada servicio. Si te piden algo fuera de la lista, Hogui te respalda.</p></div>
     </div>
   </div>
 </section>
 
-<!-- Cómo postular -->
 <style>
-.apply{background:var(--surface)}
-.apply .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
-.apply h2{color:var(--brand);margin-bottom:16px}
-.apply .lead{margin-bottom:30px}
+.apply{background:var(--musgo);color:#F5F2ED}
+.apply .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:start}
+.apply h2{color:#F5F2ED;margin-bottom:14px}
+.apply .lead{color:#D8D2C8;margin-bottom:26px}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
-.steps li:last-child{border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:light-dark(#F5F2ED,#1A2019);font-weight:700;font-size:.95rem}
-.steps h3{margin-bottom:4px}
-.steps p{color:var(--muted)}
-@media (max-width:820px){.apply .wrap{grid-template-columns:minmax(0,1fr)}}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid #56634F}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#F5F2ED;color:var(--musgo);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.steps h3{color:#F5F2ED;margin-bottom:2px}
+.steps p{color:#D8D2C8;font-size:.95rem}
+.apply .btn-light{background:#F5F2ED;color:var(--musgo)}
+@media (max-width:860px){.apply .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="apply band" id="postular">
   <div class="wrap">
     <div>
       <h2>Así te unes a Hogui</h2>
       <p class="lead">Revisamos a cada persona con cuidado, porque los hogares nos confían su casa y tú mereces trabajar con clientes serios.</p>
-      <a class="btn btn-main" href="#postular" data-wa="pro">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>
-        Postular por WhatsApp
-      </a>
+      <a class="btn btn-light" href="pro.html">Crear mi cuenta</a>
     </div>
     <ol class="steps">
-      <li><div><h3>Escríbenos por WhatsApp</h3><p>Cuéntanos tu nombre, en qué sector vives y tu experiencia limpiando casas.</p></div></li>
-      <li><div><h3>Envía tus documentos y referencias</h3><p>Te decimos exactamente qué necesitamos y cómo enviarlo.</p></div></li>
-      <li><div><h3>Entrevista</h3><p>Conversamos contigo para conocerte y saber en qué tareas eres más fuerte.</p></div></li>
-      <li><div><h3>Inducción</h3><p>Te explicamos cómo funciona la app, la lista de tareas y cómo pedir ayuda.</p></div></li>
-      <li><div><h3>Empiezas a recibir servicios</h3><p>Tu perfil queda activo y los hogares de tu zona pueden reservarte.</p></div></li>
+      <li><div><h3>Crea tu cuenta</h3><p>Con tu correo, sin contraseña. Ahí ves cuánto ganas por servicio.</p></div></li>
+      <li><div><h3>Completa tu postulación</h3><p>Tus datos, tu sector, tu experiencia y en qué tareas eres más fuerte.</p></div></li>
+      <li><div><h3>Documentos y entrevista</h3><p>Te pedimos documentos y referencias, y conversamos contigo.</p></div></li>
+      <li><div><h3>Inducción</h3><p>Te explicamos la app, la lista de tareas y cómo pedir ayuda.</p></div></li>
+      <li><div><h3>Recibes servicios</h3><p>Tu perfil queda activo y te asignamos hogares de tu zona.</p></div></li>
     </ol>
   </div>
 </section>
 
-<!-- Preguntas frecuentes -->
 <style>
-.faq h2,.faq details{max-width:820px}
-.faq h2{color:var(--brand);margin-bottom:28px}
-.faq details{border-top:1px solid var(--line)}
+.faq h2{margin-bottom:24px}
+.faq details{border-top:1px solid var(--line);max-width:820px}
 .faq details:last-of-type{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:650;font-size:1.08rem}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:600;font-size:1.05rem}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--brand);transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{color:var(--muted);padding:0 0 22px;max-width:62ch}
+.faq summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--musgo)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--muted);padding:0 0 20px;max-width:62ch}
 </style>
-<section class="faq band" id="preguntas">
+<section class="faq band">
   <div class="wrap">
     <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Cuánto cuesta registrarme?</summary><p>Nada. No cobramos registro ni mensualidad. Hogui solo se queda con el 15% de cada servicio que haces.</p></details>
-    <details><summary>¿En qué zonas voy a trabajar?</summary><p>El piloto empieza en La Carolina y República de El Salvador, y en El Batán, Bellavista y González Suárez. Buscamos que tus servicios queden cerca de tu casa.</p></details>
+    <details><summary>¿Cuánto cuesta registrarme?</summary><p>Nada. No cobramos registro ni mensualidad.</p></details>
+    <details><summary>¿En qué zonas voy a trabajar?</summary><p>El piloto empieza en La Carolina y República de El Salvador, y en El Batán, Bellavista y González Suárez.</p></details>
     <details><summary>¿Tengo que llevar productos de limpieza?</summary><p>No. Los productos de limpieza los pone el hogar.</p></details>
-    <details><summary>¿Qué pasa si me piden algo fuera de la lista?</summary><p>Puedes negarte con amabilidad y Hogui te respalda. Si hay tiempo dentro de las horas pagadas, puedes hacerlo; si hace falta más tiempo, el hogar puede pagar una hora adicional.</p></details>
-    <details><summary>¿Necesito un celular?</summary><p>Sí, un celular con WhatsApp y acceso a internet, para recibir los servicios y registrar tu llegada y salida.</p></details>
-  </div>
-</section>
-
-<!-- Cierre -->
-<style>
-.close{background:var(--band);color:var(--on-band);text-align:center}
-.close h2{max-width:15em;margin:0 auto 18px}
-.close p{color:#D8D2C8;max-width:34em;margin:0 auto 32px}
-.close .btn-main{background:var(--terra)}
-</style>
-<section class="close band">
-  <div class="wrap">
-    <h2>Tu trabajo merece respeto y un pago justo</h2>
-    <p>Escríbenos y te contamos los siguientes pasos para unirte al piloto.</p>
-    <a class="btn btn-main" href="#postular" data-wa="pro">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>
-      Postular por WhatsApp
-    </a>
+    <details><summary>¿Necesito un celular?</summary><p>Sí, un celular con internet. Desde ahí ves tus servicios y registras tu llegada y salida.</p></details>
+    <details><summary>¿Tengo dudas antes de postular?</summary><p>Escríbenos por <a class="link" id="wa" href="#">WhatsApp</a> y te respondemos.</p></details>
   </div>
 </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <div class="brand">
-      <img src="assets/hogui-logo-claro.svg" alt="hogui" width="83" height="30">
-      <p>Servicios para el hogar en Quito, Ecuador.</p>
-    </div>
-    <div>
-      <h3>Hogui</h3>
-      <ul><li><a href="index.html">Busco limpieza</a></li><li><a href="profesionales.html">Trabaja con nosotros</a></li></ul>
-    </div>
-    <div>
-      <h3>Contacto</h3>
-      <ul><li><a href="mailto:hola@hogui.app">hola@hogui.app</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="terminos.html">Términos</a></li></ul>
-    </div>
-    <p class="legal">© <span id="y">2026</span> Hogui. Quito, Ecuador.</p>
-  </div>
-</footer>
-
-<script>
-{
-  // Número de WhatsApp con código de país, sin + ni espacios. Ejemplo: 593991234567
-  const WHATSAPP = '593984308049';
-  const MSG = {
-    hogar: 'Hola, Hogui. Quiero reservar mi cupo como hogar fundador. Vivo en el sector: ',
-    pro: 'Hola, Hogui. Me interesa trabajar con ustedes como profesional de limpieza.'
-  };
-  for (const a of document.querySelectorAll('[data-wa]')) {
-    const text = MSG[a.dataset.wa] || MSG.hogar;
-    a.href = WHATSAPP
-      ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text)
-      : 'mailto:hola@hogui.app?subject=' + encodeURIComponent(a.dataset.wa === 'pro' ? 'Quiero trabajar con Hogui' : 'Quiero ser hogar fundador') + '&body=' + encodeURIComponent(text);
-    if (WHATSAPP) { a.target = '_blank'; a.rel = 'noopener'; }
-  }
-  document.getElementById('y').textContent = new Date().getFullYear();
-  const top = document.getElementById('top');
-  const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-}
-</script>
+<footer class="foot"><div class="wrap">
+  <div class="brand"><img src="assets/hogui-logo-claro.svg" alt="hogui" width="78" height="28"><p>Servicios para el hogar en Quito, Ecuador.</p></div>
+  <div><h3>Hogares</h3><ul><li><a href="index.html#reservar">Reservar</a></li><li><a href="cuenta.html">Mi cuenta</a></li></ul></div>
+  <div><h3>Profesionales</h3><ul><li><a href="pro.html">Postular</a></li><li><a href="pro.html">Portal de profesionales</a></li></ul></div>
+  <div><h3>Contacto</h3><ul><li><a href="mailto:hola@hogui.app">hola@hogui.app</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="terminos.html">Términos</a></li></ul></div>
+  <p class="legal">© <span id="y">2026</span> Hogui. Quito, Ecuador.</p>
+</div></footer>
+<script src="assets/config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/app.js"></script>
+<script>{ H.$('#wa').href = H.wa('Hola, Hogui. Tengo dudas sobre cómo trabajar con ustedes.'); }</script>
 </body>
 </html>

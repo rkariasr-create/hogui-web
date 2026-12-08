@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservar limpieza · Hogui</title>
+<meta name="claude:search" content="Flujo de reserva de Hogui en pasos: detalles del servicio, inicio de sesión con código al correo, datos del hogar y confirmación con resumen y precio. Estilo minimalista tipo Uber.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F2ED">
+<link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.progress{display:flex;gap:6px;margin-bottom:18px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress i.on{background:var(--musgo)}
+.stepname{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:4px}
+.sum{position:sticky;top:88px;display:grid;gap:14px}
+.sum h3{font-size:1rem}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--line)}
+.total b{font-size:1.6rem;letter-spacing:-.02em}
+.nav-btns{display:flex;gap:10px;justify-content:space-between;margin-top:8px}
+.homes{display:grid;gap:8px}
+.homes label{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:var(--surface);cursor:pointer;font-weight:550}
+.homes input{accent-color:var(--musgo);width:18px;height:18px}
+.homes label:has(input:checked){background:#fff;box-shadow:inset 0 0 0 2px var(--musgo)}
+.tip{font-size:.88rem;background:var(--surface);border-radius:10px;padding:10px 12px}
+.done{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
+.done .ok{width:56px;height:56px;border-radius:50%;background:#DFEADF;color:var(--ok);display:grid;place-items:center}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
+  <div class="top-actions"><a class="text" href="cuenta.html" data-account>Iniciar sesión</a></div>
+</div></header>
+
+<main class="app-main"><div class="wrap">
+  <div class="layout">
+    <section class="panel" id="flow" aria-live="polite"></section>
+    <aside class="panel sum" id="sum"></aside>
+  </div>
+</div></main>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const { C, sb, $, $$, esc, money, fmtDate, todayISO, sectorName, toast } = H;
+  const KEY = 'hogui_reserva';
+  const q = new URLSearchParams(location.search);
+  let st = {};
+  try { st = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const fromQ = { sector: q.get('s'), fecha: q.get('d'), hora: q.get('t'), plan: q.get('p') };
+  for (const k in fromQ) if (fromQ[k]) st[k] = fromQ[k];
+  if (!C.PLANES[st.plan]) delete st.plan;
+  st = { sector: '', fecha: todayISO(1), hora: '09:00', plan: 'h4', vivienda: '', tareas: [], notas: '', ...st };
+  if (!st.fecha || st.fecha < todayISO(1)) st.fecha = todayISO(1);
+  let step = st.step || 1;
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...st, step })); } catch (e) {} };
+  const STEPS = ['Detalles', 'Tu cuenta', 'Tus datos', 'Confirmar'];
+
+  function summary() {
+    const p = C.PLANES[st.plan] || C.PLANES.h4;
+    $('#sum').innerHTML = `
+      <h3>Tu reserva</h3>
+      <dl class="kv">
+        <dt>Sector</dt><dd>${esc(st.sector ? sectorName(st.sector) : 'Por elegir')}</dd>
+        <dt>Día</dt><dd>${esc(st.fecha ? fmtDate(st.fecha) : '')}</dd>
+        <dt>Hora</dt><dd>${esc(st.hora)}</dd>
+        <dt>Servicio</dt><dd>${esc(p.nombre)}</dd>
+        ${st.plan === 'mensual' ? '<dt>Visitas</dt><dd>4, una por semana</dd>' : ''}
+      </dl>
+      <div class="total"><span class="muted small">Total, IVA incluido</span><b class="num">${money(p.precio)}</b></div>
+      <p class="hint">Pagas por transferencia o Deuna después de confirmar. Los productos de limpieza los pone el hogar.</p>`;
+  }
+
+  function head(n, title, sub) {
+    return `<div class="progress">${STEPS.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="stepname">Paso ${n} de ${STEPS.length} · ${STEPS[n - 1]}</p>
+      <h1 style="font-size:clamp(1.6rem,3.2vw,2.1rem);margin-bottom:${sub ? '6px' : '18px'}">${title}</h1>${sub ? `<p class="muted" style="margin-bottom:20px">${sub}</p>` : ''}`;
+  }
+
+  function step1() {
+    const el = $('#flow');
+    const times = st.plan === 'h8' ? C.HORAS_INICIO.slice(0, 2) : C.HORAS_INICIO;
+    if (!times.includes(st.hora)) st.hora = times[0];
+    el.innerHTML = head(1, 'Cuéntanos sobre la limpieza') + `
+      <form class="stack" id="f1" novalidate>
+        <div class="field"><label for="r-sector">Sector</label>
+          <select class="input" id="r-sector" required><option value="">Elige tu sector</option>${C.SECTORES.map(s => `<option value="${s.id}" ${s.id === st.sector ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></div>
+        <div class="grid2">
+          <div class="field"><label for="r-date">Día</label><input class="input" id="r-date" type="date" min="${todayISO(1)}" value="${esc(st.fecha)}" required></div>
+          <div class="field"><label for="r-time">Hora de llegada</label><select class="input" id="r-time">${times.map(h => `<option ${h === st.hora ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><span class="label" id="pl">Duración</span>
+          <div class="seg" role="radiogroup" aria-labelledby="pl">${Object.entries(C.PLANES).map(([k, p]) => `<input type="radio" name="plan" id="pp-${k}" value="${k}" ${k === st.plan ? 'checked' : ''}><label for="pp-${k}">${esc(p.nombre)}</label>`).join('')}</div>
+          <p class="hint" id="plan-detail">${esc(C.PLANES[st.plan].detalle)}</p></div>
+        <div class="field"><span class="label">Tipo de vivienda</span>
+          <div class="homes">${C.VIVIENDAS.map(v => `<label><input type="radio" name="viv" value="${v.id}" ${v.id === st.vivienda ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}</div>
+          <p class="tip" id="sug" hidden></p></div>
+        <div class="field"><span class="label">¿Qué es lo más importante para ti?</span>
+          <div class="checks">${C.TAREAS.map(t => `<label class="chip"><input type="checkbox" value="${esc(t)}" ${st.tareas.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
+          <p class="hint">Si el tiempo no alcanza para todo, la profesional empieza por lo que marques.</p></div>
+        <div class="field"><label for="r-notes">Notas para la profesional (opcional)</label><textarea class="input" id="r-notes" maxlength="400" placeholder="Por ejemplo: hay un perro tranquilo, el portero tiene la llave.">${esc(st.notas)}</textarea></div>
+        <p class="error" hidden></p>
+        <div class="nav-btns"><a class="btn btn-ghost" href="index.html">Volver</a><button class="btn btn-dark" type="submit">Continuar</button></div>
+      </form>`;
+    const f = $('#f1');
+    const sync = () => {
+      st.sector = $('#r-sector').value; st.fecha = $('#r-date').value; st.hora = $('#r-time').value;
+      st.plan = f.querySelector('input[name=plan]:checked').value;
+      st.vivienda = (f.querySelector('input[name=viv]:checked') || {}).value || '';
+      st.tareas = $$('.chip input:checked', f).map(i => i.value); st.notas = $('#r-notes').value;
+      const v = C.VIVIENDAS.find(x => x.id === st.vivienda);
+      const sug = $('#sug');
+      if (v && v.sugerido !== st.plan && st.plan !== 'mensual') { sug.hidden = false; sug.textContent = `Para ${v.nombre.toLowerCase()} recomendamos ${C.PLANES[v.sugerido].nombre}.`; } else sug.hidden = true;
+      save(); summary();
+    };
+    f.addEventListener('change', e => { if (e.target.name === 'plan') { sync(); step1(); return; } sync(); });
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); sync();
+      const err = $('.error', f);
+      if (!st.sector) { err.textContent = 'Elige tu sector.'; err.hidden = false; return; }
+      if (!st.fecha || st.fecha < todayISO(1)) { err.textContent = 'Elige un día a partir de mañana.'; err.hidden = false; return; }
+      if (!st.vivienda) { err.textContent = 'Elige el tipo de vivienda.'; err.hidden = false; return; }
+      go((await H.session()) ? 3 : 2);
+    });
+    sync();
+  }
+
+  function step2() {
+    const el = $('#flow');
+    el.innerHTML = head(2, 'Ingresa para confirmar', 'Con tu cuenta ves el estado de la reserva y el perfil de tu profesional.') + '<div id="login"></div><div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button></div>';
+    H.mountLogin($('#login'), { title: 'Tu correo', note: 'Te enviaremos un código de 6 dígitos. No necesitas contraseña.', onDone: () => go(3) });
+    $('#back').onclick = () => go(1);
+  }
+
+  async function step3() {
+    const el = $('#flow');
+    const p = (await H.profile()) || {};
+    el.innerHTML = head(3, '¿A dónde vamos?', 'Guardamos estos datos para tus próximas reservas.') + `
+      <form class="stack" id="f3" novalidate>
+        <div class="grid2">
+          <div class="field"><label for="d-name">Nombre y apellido</label><input class="input" id="d-name" autocomplete="name" required value="${esc(p.full_name || '')}"></div>
+          <div class="field"><label for="d-phone">Celular (WhatsApp)</label><input class="input" id="d-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXX" required value="${esc(p.phone || '')}"></div>
+        </div>
+        <div class="field"><label for="d-addr">Dirección</label><input class="input" id="d-addr" autocomplete="street-address" placeholder="Calle principal, número y calle secundaria" required value="${esc(p.address || '')}"></div>
+        <div class="field"><label for="d-ref">Referencia y departamento</label><input class="input" id="d-ref" placeholder="Edificio, piso, departamento, color de la casa" value="${esc(p.address_ref || '')}"></div>
+        <p class="error" hidden></p>
+        <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-dark" type="submit">Continuar</button></div>
+      </form>`;
+    $('#back').onclick = () => go(1);
+    $('#f3').addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = { full_name: $('#d-name').value.trim(), phone: $('#d-phone').value.replace(/[^\d+]/g, ''), address: $('#d-addr').value.trim(), address_ref: $('#d-ref').value.trim() };
+      const err = $('.error', e.target);
+      if (d.full_name.length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; err.hidden = false; return; }
+      if (!/^(\+?593|0)9\d{8}$/.test(d.phone)) { err.textContent = 'Escribe un celular de Ecuador, por ejemplo 0991234567.'; err.hidden = false; return; }
+      if (d.address.length < 6) { err.textContent = 'Escribe la dirección completa.'; err.hidden = false; return; }
+      const b = $('button[type=submit]', e.target); b.disabled = true;
+      const s = await H.session();
+      const { error } = await sb.from('profiles').update(d).eq('id', s.user.id);
+      b.disabled = false;
+      if (error) { err.textContent = 'No pudimos guardar tus datos. Inténtalo otra vez.'; err.hidden = false; return; }
+      go(4);
+    });
+  }
+
+  function step4() {
+    const el = $('#flow');
+    const p = C.PLANES[st.plan];
+    el.innerHTML = head(4, 'Revisa y confirma') + `
+      <div class="stack">
+        <dl class="kv">
+          <dt>Sector</dt><dd>${esc(sectorName(st.sector))}</dd>
+          <dt>${st.plan === 'mensual' ? 'Primera visita' : 'Día'}</dt><dd>${esc(fmtDate(st.fecha))}, ${esc(st.hora)}</dd>
+          <dt>Servicio</dt><dd>${esc(p.nombre)}</dd>
+          <dt>Vivienda</dt><dd>${esc((C.VIVIENDAS.find(v => v.id === st.vivienda) || {}).nombre || '')}</dd>
+          ${st.tareas.length ? `<dt>Prioridades</dt><dd>${esc(st.tareas.join(', '))}</dd>` : ''}
+        </dl>
+        <div class="divider"></div>
+        <label class="row" style="align-items:flex-start;gap:10px;font-size:.94rem"><input type="checkbox" id="terms" style="width:18px;height:18px;accent-color:#3D4A3C;margin-top:3px"> <span>Acepto los <a class="link" href="terminos.html" target="_blank">términos</a> y la <a class="link" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
+        <p class="error" hidden></p>
+        <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-main" type="button" id="confirm">Confirmar reserva · ${money(p.precio)}</button></div>
+      </div>`;
+    $('#back').onclick = () => go(3);
+    $('#confirm').onclick = async () => {
+      const err = $('.error', el);
+      if (!$('#terms').checked) { err.textContent = 'Acepta los términos para continuar.'; err.hidden = false; return; }
+      const b = $('#confirm'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+      const { data, error } = await sb.rpc('create_booking', { p_sector: st.sector, p_date: st.fecha, p_time: st.hora, p_plan: st.plan, p_home: st.vivienda, p_tasks: st.tareas, p_notes: st.notas });
+      if (error) { err.textContent = error.message.includes('Hogui:') ? error.message.split('Hogui:')[1].trim() : 'No pudimos crear la reserva. Inténtalo otra vez.'; err.hidden = false; b.disabled = false; b.textContent = 'Confirmar reserva'; return; }
+      sb.functions.invoke('notify', { body: { type: 'new_booking', code: data } }).catch(() => {});
+      sessionStorage.removeItem(KEY);
+      el.innerHTML = `<div class="done"><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+        <h1 style="font-size:1.8rem">Reserva creada</h1><p class="muted">Código <b>${esc(data)}</b>. Para confirmarla, paga por transferencia o Deuna y sube el comprobante.</p>
+        <a class="btn btn-main" href="cuenta.html#${esc(data)}">Ver cómo pagar</a></div>`;
+    };
+  }
+
+  function go(n) { step = n; save(); summary(); [null, step1, step2, step3, step4][n](); scrollTo({ top: 0, behavior: 'smooth' }); }
+  (async () => {
+    if (!sb) { $('#flow').innerHTML = '<div class="notice">Estamos terminando de conectar las reservas en línea. Mientras tanto, reserva por <a class="link" href="' + H.wa('Hola, Hogui. Quiero reservar una limpieza.') + '">WhatsApp</a>.</div>'; summary(); return; }
+    const s = await H.session();
+    if (step >= 3 && !s) step = 2;
+    if (step === 2 && s) step = 3;
+    go(step);
+  })();
+}
+</script>
+</body>
+</html>

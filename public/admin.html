@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · Hogui</title>
+<meta name="claude:search" content="Panel de administración de Hogui: reservas con confirmación de pago y asignación de profesionales, postulaciones de profesionales, reportes de reservas por sector, día, duración y estado, y ajustes de pago.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F2ED">
+<link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.filters .input{width:auto;min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpis div{background:var(--card);border-radius:var(--r);padding:18px}
+.kpis b{display:block;font-size:1.9rem;letter-spacing:-.02em;line-height:1.1}
+.kpis span{color:var(--muted);font-size:.86rem}
+.rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bars{display:grid;gap:10px}
+.bars .l{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:4px}
+.bars .t{height:10px;border-radius:6px;background:var(--surface);overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--musgo);border-radius:6px}
+.prow{display:grid;gap:10px}
+.prow .top2{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.help{color:var(--bad);font-weight:650;font-size:.85rem}
+td .row{gap:6px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rep{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
+  <div class="top-actions"><span class="badge">Administración</span></div>
+</div></header>
+<main class="app-main"><div class="wrap" id="root"></div></main>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const { C, sb, $, $$, esc, money, fmtShort, fmtTime, sectorName, badge, toast, ESTADOS } = H;
+  const root = $('#root');
+  const net = p => Number(p) / 1.15;
+  let tab = 'reservas', B = [], P = [], f = { status: 'activas', sector: '', q: '' };
+
+  async function start() {
+    if (!sb) { root.innerHTML = '<div class="notice">Falta conectar Supabase.</div>'; return; }
+    if (!(await H.session())) { root.innerHTML = '<div class="panel" style="max-width:460px;margin:24px auto" id="lg"></div>'; H.mountLogin($('#lg'), { title: 'Panel de Hogui', onDone: start }); return; }
+    const me = await H.profile();
+    if (!me || me.role !== 'admin') { root.innerHTML = '<div class="panel empty">Esta sección es solo para el equipo de Hogui. <a class="link" href="cuenta.html">Ir a mi cuenta</a></div>'; return; }
+    await load(); render();
+    setInterval(async () => { if (document.visibilityState === 'visible' && tab === 'reservas') { await load(); view(); } }, 45000);
+  }
+
+  async function load() {
+    const [b, p] = await Promise.all([
+      sb.from('bookings').select('*').order('service_date', { ascending: true }).order('start_time'),
+      sb.from('pros').select('*, profiles(full_name, phone, email)').order('created_at', { ascending: false })
+    ]);
+    B = b.data || []; P = p.data || [];
+  }
+
+  function render() {
+    const pend = P.filter(p => p.status === 'pending').length, rev = B.filter(b => b.status === 'pago_en_revision').length;
+    root.innerHTML = `<div class="app-head"><h1>Panel</h1><div class="row"><button class="btn btn-ghost btn-sm" id="rf">Actualizar</button><button class="btn btn-ghost btn-sm" id="out">Cerrar sesión</button></div></div>
+      <div class="tabs" role="tablist">${[['reservas', 'Reservas' + (rev ? ` (${rev} por revisar)` : '')], ['pros', 'Profesionales' + (pend ? ` (${pend} nuevas)` : '')], ['reportes', 'Reportes'], ['ajustes', 'Ajustes']].map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div><div id="view"></div>`;
+    $('#out').onclick = H.logout;
+    $('#rf').onclick = async () => { await load(); render(); toast('Datos actualizados.'); };
+    $$('[data-t]').forEach(x => x.onclick = () => { tab = x.dataset.t; render(); });
+    view();
+  }
+  const view = () => ({ reservas, pros, reportes, ajustes })[tab]();
+  const proName = id => { const p = P.find(x => x.id === id); return p ? p.profiles?.full_name || 'Sin nombre' : '—'; };
+
+  function reservas() {
+    const act = ['pendiente_pago', 'pago_en_revision', 'confirmada', 'asignada', 'en_camino', 'en_curso'];
+    let rows = B.filter(b => f.status === 'activas' ? act.includes(b.status) : f.status ? b.status === f.status : true)
+      .filter(b => !f.sector || b.sector === f.sector)
+      .filter(b => !f.q || (b.code + b.client_name + b.client_phone).toLowerCase().includes(f.q.toLowerCase()));
+    const approved = P.filter(p => p.status === 'approved');
+    $('#view').innerHTML = `<div class="filters">
+      <select class="input" id="fs"><option value="activas">Activas</option><option value="">Todas</option>${Object.entries(ESTADOS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <select class="input" id="fz"><option value="">Todos los sectores</option>${C.SECTORES.map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('')}</select>
+      <input class="input" id="fq" placeholder="Buscar código, nombre o celular" style="flex:1;min-width:200px">
+      <button class="btn btn-soft btn-sm" id="csv">Descargar CSV</button></div>
+      <div class="panel scroll">${rows.length ? `<table class="tbl stack-tbl"><thead><tr><th>Fecha</th><th>Hogar</th><th>Servicio</th><th>Estado</th><th>Profesional</th><th>Acciones</th></tr></thead><tbody>${rows.map(b => `<tr>
+        <td data-l="Fecha"><b>${esc(fmtShort(b.service_date))}</b> ${esc(fmtTime(b.start_time))}<div class="hint">${esc(b.code)}</div></td>
+        <td data-l="Hogar">${esc(b.client_name)}<div class="hint">${esc(b.client_phone)} · ${esc(sectorName(b.sector))}</div><div class="hint">${esc(b.address)}${b.address_ref ? ', ' + esc(b.address_ref) : ''}</div>${b.help_requested_at && ['asignada', 'en_camino', 'en_curso'].includes(b.status) ? '<div class="help">Pidió ayuda</div>' : ''}</td>
+        <td data-l="Servicio">${esc(C.PLANES[b.plan].nombre)}${b.plan === 'mensual' ? ` · visita ${b.visit_no}` : ''}<div class="hint num">${money(b.price)}</div>${b.priorities?.length ? `<div class="hint">${esc(b.priorities.join(', '))}</div>` : ''}${b.notes ? `<div class="hint">“${esc(b.notes)}”</div>` : ''}</td>
+        <td data-l="Estado">${badge(b.status)}</td>
+        <td data-l="Profesional">${b.pro_id ? esc(proName(b.pro_id)) : (['confirmada'].includes(b.status) ? `<select class="input" style="min-height:40px" data-assign="${b.id}"><option value="">Asignar…</option>${approved.sort((a, c) => (c.sector === b.sector) - (a.sector === b.sector)).map(p => `<option value="${p.id}">${esc(p.profiles?.full_name || '')}${p.sector === b.sector ? ' · su zona' : ''}</option>`).join('')}</select>` : '—')}</td>
+        <td data-l="Acciones"><div class="row">${b.receipt_path ? `<button class="btn btn-ghost btn-sm" data-rec="${esc(b.receipt_path)}">Comprobante</button>` : ''}
+          ${b.status === 'pago_en_revision' ? `<button class="btn btn-dark btn-sm" data-pay="${esc(b.group_code)}">Confirmar pago</button>` : ''}
+          ${b.status === 'pendiente_pago' ? `<button class="btn btn-ghost btn-sm" data-pay="${esc(b.group_code)}">Marcar pagado</button>` : ''}
+          ${['asignada'].includes(b.status) ? `<button class="btn btn-ghost btn-sm" data-unassign="${b.id}">Cambiar profesional</button>` : ''}
+          ${!['completada', 'cancelada'].includes(b.status) ? `<button class="btn btn-ghost btn-sm" data-cancel="${b.id}">Cancelar</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<p class="empty">No hay reservas con estos filtros.</p>'}</div>`;
+    $('#fs').value = f.status; $('#fz').value = f.sector; $('#fq').value = f.q;
+    $('#fs').onchange = e => { f.status = e.target.value; reservas(); };
+    $('#fz').onchange = e => { f.sector = e.target.value; reservas(); };
+    $('#fq').oninput = e => { f.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { reservas(); $('#fq').focus(); $('#fq').setSelectionRange(f.q.length, f.q.length); }, 350); };
+    $('#csv').onclick = () => csv(rows);
+    $$('[data-rec]').forEach(x => x.onclick = async () => { const { data, error } = await sb.storage.from('comprobantes').createSignedUrl(x.dataset.rec, 300); if (error) return toast('No se pudo abrir el comprobante.'); window.open(data.signedUrl, '_blank', 'noopener'); });
+    $$('[data-pay]').forEach(x => x.onclick = async () => {
+      const { error } = await sb.from('bookings').update({ status: 'confirmada', paid_at: new Date().toISOString() }).eq('group_code', x.dataset.pay).in('status', ['pendiente_pago', 'pago_en_revision']);
+      if (error) return toast('No se pudo confirmar.');
+      sb.functions.invoke('notify', { body: { type: 'confirmed', code: x.dataset.pay } }).catch(() => {});
+      toast('Pago confirmado. Avisamos al hogar.'); await load(); reservas();
+    });
+    $$('[data-assign]').forEach(x => x.onchange = async () => {
+      if (!x.value) return;
+      const { error } = await sb.from('bookings').update({ pro_id: x.value, status: 'asignada', assigned_at: new Date().toISOString() }).eq('id', x.dataset.assign);
+      if (error) return toast('No se pudo asignar.');
+      sb.functions.invoke('notify', { body: { type: 'assigned', id: x.dataset.assign } }).catch(() => {});
+      toast('Profesional asignada. Le enviamos un correo.'); await load(); reservas();
+    });
+    $$('[data-unassign]').forEach(x => x.onclick = async () => { await sb.from('bookings').update({ pro_id: null, status: 'confirmada', assigned_at: null }).eq('id', x.dataset.unassign); await load(); reservas(); });
+    $$('[data-cancel]').forEach(x => x.onclick = async () => {
+      if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = '¿Seguro?'; return; }
+      await sb.from('bookings').update({ status: 'cancelada', cancelled_at: new Date().toISOString() }).eq('id', x.dataset.cancel); await load(); reservas();
+    });
+  }
+
+  function csv(rows) {
+    const cols = ['code', 'service_date', 'start_time', 'plan', 'visit_no', 'hours', 'sector', 'home_type', 'priorities', 'client_name', 'client_phone', 'address', 'price', 'status', 'pro_id', 'created_at', 'paid_at', 'arrived_at', 'finished_at'];
+    const cell = v => { v = Array.isArray(v) ? v.join(' | ') : v ?? ''; if (/^[=+\-@]/.test(String(v))) v = "'" + v; return '"' + String(v).replace(/"/g, '""') + '"'; };
+    const out = [cols.join(','), ...rows.map(r => cols.map(c => cell(c === 'pro_id' ? (r.pro_id ? proName(r.pro_id) : '') : c === 'sector' ? sectorName(r.sector) : r[c])).join(','))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv' })); a.download = 'hogui-reservas-' + H.todayISO() + '.csv'; a.click();
+  }
+
+  function pros() {
+    $('#view').innerHTML = P.length ? '<div class="stack">' + P.map(p => `<article class="panel prow">
+      <div class="top2"><div><h3>${esc(p.profiles?.full_name || 'Sin nombre')}</h3><p class="hint">${esc(p.profiles?.email || '')} · <a class="link" href="https://wa.me/${esc(String(p.profiles?.phone || '').replace(/^0/, '593'))}" target="_blank" rel="noopener">${esc(p.profiles?.phone || '')}</a> · ${esc(sectorName(p.sector))}</p></div><span class="badge b-${esc(p.status)}">${{ pending: 'Nueva', approved: 'Activa', rejected: 'No aprobada', paused: 'En pausa' }[p.status]}</span></div>
+      ${p.skills?.length ? `<p class="small"><b>Habilidades:</b> ${esc(p.skills.join(', '))}</p>` : ''}${p.experience ? `<p class="small"><b>Experiencia:</b> ${esc(p.experience)}</p>` : ''}${p.about ? `<p class="small muted">${esc(p.about)}</p>` : ''}
+      <div class="row">${p.status !== 'approved' ? `<button class="btn btn-dark btn-sm" data-st="approved" data-id="${p.id}">Aprobar</button>` : `<button class="btn btn-ghost btn-sm" data-st="paused" data-id="${p.id}">Pausar</button>`}
+        ${p.status === 'pending' ? `<button class="btn btn-ghost btn-sm" data-st="rejected" data-id="${p.id}">No aprobar</button>` : ''}
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">${p.photo_url ? 'Cambiar foto' : 'Subir foto'}<input type="file" accept="image/*" data-photo="${p.id}" hidden></label></div></article>`).join('') + '</div>' : '<div class="panel empty">Todavía no hay postulaciones.</div>';
+    $$('[data-st]').forEach(x => x.onclick = async () => { const { error } = await sb.from('pros').update({ status: x.dataset.st }).eq('id', x.dataset.id); if (error) return toast('No se pudo actualizar.'); if (x.dataset.st === 'approved') sb.functions.invoke('notify', { body: { type: 'pro_approved', id: x.dataset.id } }).catch(() => {}); await load(); render(); });
+    $$('[data-photo]').forEach(x => x.onchange = async () => {
+      const file = x.files[0]; if (!file) return;
+      const path = `${x.dataset.photo}/${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
+      const up = await sb.storage.from('fotos').upload(path, file, { contentType: file.type });
+      if (up.error) return toast('No se pudo subir la foto.');
+      const url = sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+      await sb.from('pros').update({ photo_url: url }).eq('id', x.dataset.photo); toast('Foto actualizada.'); await load(); pros();
+    });
+  }
+
+  function reportes() {
+    const valid = B.filter(b => b.status !== 'cancelada');
+    const paid = B.filter(b => ['confirmada', 'asignada', 'en_camino', 'en_curso', 'completada'].includes(b.status));
+    const groups = new Set(valid.map(b => b.group_code)).size;
+    const income = paid.reduce((s, b) => s + Number(b.price), 0);
+    const fee = paid.reduce((s, b) => s + net(b.price) * 0.15, 0);
+    const clients = new Set(valid.map(b => b.client_id)).size;
+    const count = (arr, key) => { const m = {}; arr.forEach(b => [].concat(key(b)).forEach(k => k && (m[k] = (m[k] || 0) + 1))); return Object.entries(m).sort((a, c) => c[1] - a[1]); };
+    const bars = (title, data) => { const max = Math.max(1, ...data.map(d => d[1])); return `<div class="panel"><h3 style="margin-bottom:14px">${esc(title)}</h3>${data.length ? `<div class="bars">${data.map(([k, v]) => `<div><div class="l"><span>${esc(k)}</span><b class="num">${v}</b></div><div class="t"><i style="width:${v / max * 100}%"></i></div></div>`).join('')}</div>` : '<p class="muted small">Sin datos todavía.</p>'}</div>`; };
+    const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    $('#view').innerHTML = `<div class="kpis"><div><b class="num">${groups}</b><span>Reservas (sin canceladas)</span></div><div><b class="num">${clients}</b><span>Hogares distintos</span></div><div><b class="num">${money(income)}</b><span>Ventas pagadas, con IVA</span></div><div><b class="num">${money(fee)}</b><span>Comisión de Hogui (15% sin IVA)</span></div></div>
+      <div class="rep">${bars('Visitas por estado', count(B, b => H.ESTADOS[b.status]))}${bars('Visitas por sector', count(valid, b => sectorName(b.sector)))}
+      ${bars('Día de la semana preferido', count(valid, b => days[new Date(b.service_date + 'T12:00').getDay()]))}${bars('Duración elegida', count(valid, b => C.PLANES[b.plan].nombre))}
+      ${bars('Hora de llegada', count(valid, b => fmtTime(b.start_time)).sort())}${bars('Tareas más pedidas', count(valid, b => b.priorities || []))}
+      ${bars('Tipo de vivienda', count(valid, b => (C.VIVIENDAS.find(v => v.id === b.home_type) || {}).nombre))}${bars('Profesionales por estado', count(P, p => ({ pending: 'Nuevas', approved: 'Activas', rejected: 'No aprobadas', paused: 'En pausa' })[p.status]))}</div>
+      <p class="hint" style="margin-top:14px">Datos en vivo de la base de datos. Para analizarlos en Excel, usa "Descargar CSV" en Reservas con el filtro "Todas".</p>`;
+  }
+
+  async function ajustes() {
+    const { data } = await sb.from('settings').select('value').eq('key', 'pago').maybeSingle();
+    $('#view').innerHTML = `<form class="panel stack" id="fp" style="max-width:640px"><h3>Datos de pago que ve el hogar</h3>
+      <p class="hint">Escribe aquí los datos para transferencia y Deuna (banco, tipo y número de cuenta, titular, cédula o RUC, número de Deuna). Solo los ven los hogares con sesión iniciada que tienen una reserva pendiente de pago.</p>
+      <textarea class="input" id="pi" rows="7" style="min-height:180px">${esc(data?.value || '')}</textarea>
+      <div><button class="btn btn-dark" type="submit">Guardar</button></div></form>`;
+    $('#fp').onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('settings').upsert({ key: 'pago', value: $('#pi').value, updated_at: new Date().toISOString() }); toast(error ? 'No se pudo guardar.' : 'Datos de pago guardados.'); };
+  }
+
+  start();
+}
+</script>
+</body>
+</html>

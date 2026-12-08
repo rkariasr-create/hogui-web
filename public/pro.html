@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de profesionales · Hogui</title>
+<meta name="claude:search" content="Portal privado de profesionales de Hogui: postulación, ganancias por servicio, servicios asignados con botones de voy en camino, llegué y terminé, e historial de ganancias.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F2ED">
+<link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.narrow{max-width:780px;margin-inline:auto}
+.earn{background:var(--musgo);color:#F5F2ED;border-radius:var(--r);padding:24px;display:grid;gap:14px}
+.earn h2{color:#F5F2ED;font-size:1.4rem}
+.earn .big{font-size:3.2rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.earn table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.earn th,.earn td{text-align:left;padding:10px 0;border-top:1px solid #56634F;font-size:.95rem}
+.earn th{color:#BDB6AB;font-weight:600;font-size:.82rem}
+.earn td:last-child,.earn th:last-child{text-align:right}
+.earn p{color:#D8D2C8;font-size:.88rem}
+.svc{display:grid;gap:12px}
+.svc-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.svc-top h3{font-size:1.1rem}
+.svc .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat div{background:var(--card);border-radius:var(--r);padding:18px}
+.stat b{display:block;font-size:1.8rem;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:.88rem}
+@media (max-width:560px){.stat{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
+  <div class="top-actions"><span class="badge">Profesionales</span></div>
+</div></header>
+<main class="app-main"><div class="wrap narrow" id="root"></div></main>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const { C, sb, $, $$, esc, money, fmtDate, fmtTime, sectorName, badge, toast, wa } = H;
+  const root = $('#root');
+  const net = p => Math.round(Number(p) / 1.15 * 0.85 * 100) / 100;
+  let me, pro, tab = 'servicios';
+
+  const earnBox = () => `<section class="earn">
+    <h2>Lo que ganas con Hogui</h2>
+    <div><span class="big">85%</span><p style="margin-top:6px">del valor de cada servicio, sin IVA, es para ti. Hogui cobra una comisión fija del 15% y no hay costo de registro ni mensualidad.</p></div>
+    <table><thead><tr><th>Servicio</th><th>El hogar paga</th><th>Tú recibes</th></tr></thead><tbody>
+      <tr><td>4 horas</td><td>$25</td><td><b>${money(net(25))}</b></td></tr>
+      <tr><td>8 horas</td><td>$46</td><td><b>${money(net(46))}</b></td></tr>
+      <tr><td>Visita del plan mensual</td><td>$24,75</td><td><b>${money(net(24.75))}</b></td></tr></tbody></table>
+    <p>Precios del piloto con IVA incluido. Esta información es solo para profesionales registradas.</p></section>`;
+
+  async function start() {
+    if (!sb) { root.innerHTML = '<div class="notice">Estamos terminando de conectar el portal. Vuelve en unos minutos.</div>'; return; }
+    if (!(await H.session())) {
+      root.innerHTML = '<div class="panel" style="max-width:460px;margin:24px auto" id="lg"></div>';
+      H.mountLogin($('#lg'), { title: 'Portal de profesionales', note: 'Ingresa o crea tu cuenta con tu correo. Te enviaremos un código de 6 dígitos.', onDone: start });
+      return;
+    }
+    me = await H.profile();
+    const { data } = await sb.from('pros').select('*').eq('id', me.id).maybeSingle();
+    pro = data;
+    if (!pro || pro.status === 'pending') return applyView();
+    if (pro.status === 'rejected') { root.innerHTML = `<div class="panel stack"><h1 style="font-size:1.8rem">Gracias por postular</h1><p class="muted">Por ahora no podemos sumarte al piloto. Si tienes preguntas, escríbenos a hola@hogui.app.</p><div><button class="btn btn-ghost" id="out">Cerrar sesión</button></div></div>`; $('#out').onclick = H.logout; return; }
+    render();
+  }
+
+  function applyView() {
+    const p = pro || {};
+    root.innerHTML = `<div class="app-head"><h1>${pro ? 'Tu postulación está en revisión' : 'Postula a Hogui'}</h1><button class="btn btn-ghost btn-sm" id="out">Cerrar sesión</button></div>
+      <div class="stack">
+        ${pro ? '<div class="notice">Recibimos tu postulación. Te escribiremos por WhatsApp para pedirte documentos y referencias y coordinar la entrevista. Puedes actualizar tus datos aquí.</div>' : ''}
+        ${earnBox()}
+        <form class="panel stack" id="fa" novalidate>
+          <h2 style="font-size:1.4rem">Tus datos</h2>
+          <div class="grid2"><div class="field"><label for="a-n">Nombre y apellido</label><input class="input" id="a-n" autocomplete="name" value="${esc(me.full_name || '')}"></div>
+          <div class="field"><label for="a-p">Celular (WhatsApp)</label><input class="input" id="a-p" type="tel" inputmode="tel" placeholder="09XXXXXXXX" value="${esc(me.phone || '')}"></div></div>
+          <div class="field"><label for="a-s">¿En qué sector prefieres trabajar?</label><select class="input" id="a-s"><option value="">Elige un sector</option>${C.SECTORES.map(s => `<option value="${s.id}" ${p.sector === s.id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></div>
+          <div class="field"><span class="label">¿En qué tareas eres más fuerte?</span><div class="checks">${C.TAREAS.map(t => `<label class="chip"><input type="checkbox" value="${esc(t)}" ${(p.skills || []).includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>
+          <div class="field"><label for="a-e">Tu experiencia</label><textarea class="input" id="a-e" maxlength="600" placeholder="Cuántos años llevas limpiando casas, si has trabajado en empresas, etc.">${esc(p.experience || '')}</textarea></div>
+          <div class="field"><label for="a-a">Cuéntanos sobre ti (opcional)</label><textarea class="input" id="a-a" maxlength="600">${esc(p.about || '')}</textarea></div>
+          <p class="error" hidden></p>
+          <div><button class="btn btn-main" type="submit">${pro ? 'Actualizar postulación' : 'Enviar postulación'}</button></div>
+        </form>
+      </div>`;
+    $('#out').onclick = H.logout;
+    $('#fa').onsubmit = async e => {
+      e.preventDefault();
+      const err = $('.error', e.target);
+      const d = { p_name: $('#a-n').value.trim(), p_phone: $('#a-p').value.replace(/[^\d+]/g, ''), p_sector: $('#a-s').value, p_skills: $$('.chip input:checked').map(i => i.value), p_experience: $('#a-e').value.trim(), p_about: $('#a-a').value.trim() };
+      if (d.p_name.length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; err.hidden = false; return; }
+      if (!/^(\+?593|0)9\d{8}$/.test(d.p_phone)) { err.textContent = 'Escribe un celular de Ecuador, por ejemplo 0991234567.'; err.hidden = false; return; }
+      if (!d.p_sector) { err.textContent = 'Elige un sector.'; err.hidden = false; return; }
+      const { error } = await sb.rpc('apply_pro', d);
+      if (error) { err.textContent = 'No pudimos enviar tu postulación. Inténtalo otra vez.'; err.hidden = false; return; }
+      if (!pro) sb.functions.invoke('notify', { body: { type: 'new_pro' } }).catch(() => {});
+      toast('Postulación enviada. Te escribiremos pronto.'); start();
+    };
+  }
+
+  function render() {
+    root.innerHTML = `<div class="app-head"><h1>Hola, ${esc((me.full_name || '').split(' ')[0])}</h1><button class="btn btn-ghost btn-sm" id="out">Cerrar sesión</button></div>
+      ${pro.status === 'paused' ? '<div class="notice" style="margin-bottom:16px">Tu perfil está en pausa. Escríbenos si quieres volver a recibir servicios.</div>' : ''}
+      <div class="tabs" role="tablist">${[['servicios', 'Mis servicios'], ['ganancias', 'Ganancias'], ['perfil', 'Mi perfil']].map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div><div id="view"></div>`;
+    $('#out').onclick = H.logout;
+    $$('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    ({ servicios, ganancias, perfil })[tab]();
+  }
+
+  async function list() { const { data } = await sb.rpc('pro_bookings'); return data || []; }
+
+  async function servicios() {
+    const v = $('#view'); v.innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+    const all = await list();
+    const up = all.filter(b => b.status !== 'completada');
+    if (!up.length) { v.innerHTML = '<div class="panel empty">No tienes servicios asignados por ahora. Te avisaremos por correo cuando tengas uno.</div>'; return; }
+    v.innerHTML = '<div class="stack">' + up.map(b => `<article class="panel svc">
+      <div class="svc-top"><div><h3>${esc(fmtDate(b.service_date))}, ${esc(fmtTime(b.start_time))}</h3><p class="muted small">${b.hours} horas · ${esc(sectorName(b.sector))} · ${esc(b.code)}</p></div>${badge(b.status)}</div>
+      <dl class="kv"><dt>Hogar</dt><dd>${esc(b.client_name)}</dd><dt>Dirección</dt><dd>${esc(b.address)}${b.address_ref ? ', ' + esc(b.address_ref) : ''}</dd><dt>Celular</dt><dd><a class="link" href="tel:${esc(b.client_phone)}">${esc(b.client_phone)}</a></dd>
+      ${b.priorities?.length ? `<dt>Prioridades</dt><dd>${esc(b.priorities.join(', '))}</dd>` : ''}${b.notes ? `<dt>Notas</dt><dd>${esc(b.notes)}</dd>` : ''}<dt>Recibes</dt><dd>${money(net(b.price))}</dd></dl>
+      <div class="actions">${b.status === 'asignada' ? `<select class="input" style="width:auto;min-height:44px" data-eta="${b.id}"><option value="10">Llego en 10 min</option><option value="20" selected>Llego en 20 min</option><option value="30">Llego en 30 min</option><option value="45">Llego en 45 min</option></select><button class="btn btn-dark btn-sm" data-act="en_camino" data-id="${b.id}">Voy en camino</button>` : ''}
+        ${b.status === 'en_camino' ? `<button class="btn btn-dark btn-sm" data-act="llegue" data-id="${b.id}">Llegué</button>` : ''}
+        ${b.status === 'en_curso' ? `<button class="btn btn-main btn-sm" data-act="termine" data-id="${b.id}">Terminé el servicio</button>` : ''}
+        <button class="btn btn-ghost btn-sm" data-help="${b.id}">Necesito ayuda</button></div></article>`).join('') + '</div>';
+    $$('[data-act]').forEach(btn => btn.onclick = async () => {
+      const eta = document.querySelector(`[data-eta="${btn.dataset.id}"]`);
+      btn.disabled = true;
+      const { error } = await sb.rpc('pro_action', { p_id: btn.dataset.id, p_action: btn.dataset.act, p_eta: eta ? Number(eta.value) : null });
+      if (error) toast(error.message.split('Hogui:')[1] || 'No se pudo actualizar.');
+      else { toast({ en_camino: 'Avisamos al hogar que vas en camino.', llegue: 'Llegada registrada.', termine: 'Servicio terminado. ¡Gracias!' }[btn.dataset.act]); if (btn.dataset.act === 'en_camino') sb.functions.invoke('notify', { body: { type: 'on_way', id: btn.dataset.id } }).catch(() => {}); }
+      servicios();
+    });
+    $$('[data-help]').forEach(btn => btn.onclick = async () => { await sb.rpc('request_help', { p_id: btn.dataset.help }); sb.functions.invoke('notify', { body: { type: 'help', id: btn.dataset.help } }).catch(() => {}); location.href = wa('Hola, Hogui. Soy profesional y necesito ayuda con un servicio.'); });
+  }
+
+  async function ganancias() {
+    const v = $('#view'); v.innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+    const done = (await list()).filter(b => b.status === 'completada');
+    const now = new Date(), m = now.getMonth(), y = now.getFullYear();
+    const thisMonth = done.filter(b => { const d = new Date(b.service_date + 'T12:00'); return d.getMonth() === m && d.getFullYear() === y; });
+    const sum = a => a.reduce((s, b) => s + net(b.price), 0);
+    v.innerHTML = `<div class="stack"><div class="stat"><div><b class="num">${money(sum(thisMonth))}</b><span>Este mes</span></div><div><b class="num">${thisMonth.length}</b><span>Servicios este mes</span></div><div><b class="num">${money(sum(done))}</b><span>Total</span></div></div>
+      <div class="panel">${done.length ? `<table class="tbl stack-tbl"><thead><tr><th>Fecha</th><th>Servicio</th><th class="r">Recibes</th></tr></thead><tbody>${done.map(b => `<tr><td data-l="Fecha">${esc(fmtDate(b.service_date))}</td><td data-l="Servicio">${b.hours} h · ${esc(sectorName(b.sector))}</td><td data-l="Recibes" class="r num">${money(net(b.price))}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Aquí verás tus ganancias cuando completes tu primer servicio.</p>'}</div>
+      ${earnBox()}</div>`;
+  }
+
+  function perfil() {
+    $('#view').innerHTML = `<div class="panel stack"><dl class="kv"><dt>Nombre</dt><dd>${esc(me.full_name || '')}</dd><dt>Correo</dt><dd>${esc(me.email || '')}</dd><dt>Celular</dt><dd>${esc(me.phone || '')}</dd><dt>Sector</dt><dd>${esc(sectorName(pro.sector))}</dd><dt>Habilidades</dt><dd>${esc((pro.skills || []).join(', '))}</dd></dl><p class="hint">Para cambiar tus datos o tu foto de perfil, escríbenos a hola@hogui.app.</p></div>`;
+  }
+
+  start();
+}
+</script>
+</body>
+</html>
