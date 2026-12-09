@@ -98,7 +98,7 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
 .b-pendiente_pago,.b-pending{background:#F6E9CF;color:#7A5410}
 .b-pago_en_revision{background:#F1E1D8;color:#8A3F28}
-.b-confirmada,.b-approved{background:#D9F1EE;color:#00605F}
+.b-confirmada,.b-approved{background:#DCF5E6;color:#0B6B3A}
 .b-asignada,.b-en_camino,.b-en_curso{background:#E1ECF5;color:#1F4A6B}
 .b-completada{background:#E5EAED;color:#3E4A52}
 .b-cancelada,.b-rejected{background:#F1DAD5;color:#8A2E20}
@@ -150,3 +150,9 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .doc p,.doc li{margin-bottom:12px}
 .doc ul{padding-left:1.2em}
 .doc .note{margin-bottom:28px;color:var(--muted);font-size:.9rem}
+
+/* Aceptación de términos */
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:.92rem;line-height:1.5;color:var(--ink);background:var(--surface);border-radius:14px;padding:14px 16px;cursor:pointer}
+.agree input{width:20px;height:20px;accent-color:#007C7C;margin-top:2px;flex:none;cursor:pointer}
+/* Estados en verde */
+.badge.b-live{background:#DCF5E6;color:#0B6B3A}

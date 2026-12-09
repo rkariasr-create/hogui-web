@@ -256,3 +256,8 @@ grant select, insert, update, delete on public.bookings to authenticated;
 grant select, insert, update, delete on public.settings to authenticated;
 revoke all on public.admin_emails from anon, authenticated;
 revoke all on public.profiles, public.pros, public.bookings, public.settings from anon;
+
+-- 9-dic-2026: aceptación de términos (ver migración terms_acceptance aplicada en Supabase):
+-- tabla terms_acceptances(user_id, kind 'hogar'|'pro', version, accepted_at, user_agent),
+-- funciones terms_version() = '2026-12-09', accept_terms(kind, version, ua), has_terms(kind).
+-- create_booking exige has_terms('hogar'); apply_pro exige has_terms('pro') y limpia habilidades (máx. 15, 40 caracteres).

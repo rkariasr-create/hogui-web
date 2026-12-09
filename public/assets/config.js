@@ -4,6 +4,7 @@ window.HOGUI = {
   SUPABASE_URL: 'https://puddkmrglrkzuwegkaxw.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_w1NE4jzfpu1dCBXoUIEFag_HoG1LhrL',
   WHATSAPP: '593984308049',
+  TERMS_VERSION: '2026-12-09',
   SECTORES: [
     { id: 'carolina', nombre: 'La Carolina y República de El Salvador' },
     { id: 'batan', nombre: 'El Batán, Bellavista y González Suárez' }

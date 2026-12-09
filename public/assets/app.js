@@ -105,3 +105,13 @@
 
   window.H = { C, sb, ready, $, $$, esc, money, fmtDate, fmtShort, fmtTime, todayISO, sectorName, ESTADOS, badge, toast, session, profile, logout, wa, mountLogin };
 })();
+
+// Términos y condiciones: consulta y registra la aceptación (hogar o pro)
+async function hasTerms(kind) { const { data } = await window.H.sb.rpc('has_terms', { p_kind: kind }); return !!data; }
+async function acceptTerms(kind) { return window.H.sb.rpc('accept_terms', { p_kind: kind, p_version: window.HOGUI.TERMS_VERSION, p_ua: navigator.userAgent }); }
+function agreeBox(kind) {
+  const doc = kind === 'pro' ? 'terminos.html#profesionales' : 'terminos.html';
+  return `<label class="agree"><input type="checkbox" id="agree" required><span>Acepto los <a class="link" href="${doc}" target="_blank" rel="noopener">términos y condiciones</a>${kind === 'pro' ? ', el código de conducta' : ''} y la <a class="link" href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Entiendo que Hogui es un intermediario entre hogares y profesionales independientes.</span></label>`;
+}
+
+Object.assign(window.H, { hasTerms, acceptTerms, agreeBox });

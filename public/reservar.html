@@ -142,6 +142,7 @@
   async function step3() {
     const el = $('#flow');
     const p = (await H.profile()) || {};
+    const okTerms = await H.hasTerms('hogar');
     el.innerHTML = head(3, '¿A dónde vamos?', 'Guardamos estos datos para tus próximas reservas.') + `
       <form class="stack" id="f3" novalidate>
         <div class="grid2">
@@ -150,6 +151,7 @@
         </div>
         <div class="field"><label for="d-addr">Dirección</label><input class="input" id="d-addr" autocomplete="street-address" placeholder="Calle principal, número y calle secundaria" required value="${esc(p.address || '')}"></div>
         <div class="field"><label for="d-ref">Referencia y departamento</label><input class="input" id="d-ref" placeholder="Edificio, piso, departamento, color de la casa" value="${esc(p.address_ref || '')}"></div>
+        ${okTerms ? '' : H.agreeBox('hogar')}
         <p class="error" hidden></p>
         <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-dark" type="submit">Continuar</button></div>
       </form>`;
@@ -161,7 +163,9 @@
       if (d.full_name.length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; err.hidden = false; return; }
       if (!/^(\+?593|0)9\d{8}$/.test(d.phone)) { err.textContent = 'Escribe un celular de Ecuador, por ejemplo 0991234567.'; err.hidden = false; return; }
       if (d.address.length < 6) { err.textContent = 'Escribe la dirección completa.'; err.hidden = false; return; }
+      if (!okTerms && !$('#agree').checked) { err.textContent = 'Para reservar, acepta los términos y condiciones.'; err.hidden = false; return; }
       const b = $('button[type=submit]', e.target); b.disabled = true;
+      if (!okTerms) { const { error: te } = await H.acceptTerms('hogar'); if (te) { b.disabled = false; err.textContent = 'No pudimos registrar tu aceptación. Recarga la página.'; err.hidden = false; return; } }
       const s = await H.session();
       const { error } = await sb.from('profiles').update(d).eq('id', s.user.id);
       b.disabled = false;

@@ -34,7 +34,7 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="index.html" aria-label="Hogui, inicio"><img src="assets/hogui-logo.svg" alt="hogui" width="78" height="28"></a>
-  <div class="top-actions"><span class="badge">Profesionales</span></div>
+  <div class="top-actions"><span class="badge b-live">Profesionales</span></div>
 </div></header>
 <main class="app-main"><div class="wrap narrow" id="root"></div></main>
 
@@ -46,7 +46,7 @@
   const { C, sb, $, $$, esc, money, fmtDate, fmtTime, sectorName, badge, toast, wa } = H;
   const root = $('#root');
   const net = p => Math.round(Number(p) / 1.15 * 0.85 * 100) / 100;
-  let me, pro, tab = 'servicios';
+  let me, pro, tab = 'servicios', okTerms = false;
 
   const earnBox = () => `<section class="earn">
     <h2>Lo que ganas con Hogui</h2>
@@ -67,7 +67,7 @@
     me = await H.profile();
     const { data } = await sb.from('pros').select('*').eq('id', me.id).maybeSingle();
     pro = data;
-    if (!pro || pro.status === 'pending') return applyView();
+    if (!pro || pro.status === 'pending') { okTerms = await H.hasTerms('pro'); return applyView(); }
     if (pro.status === 'rejected') { root.innerHTML = `<div class="panel stack"><h1 style="font-size:1.8rem">Gracias por postular</h1><p class="muted">Por ahora no podemos sumarte al piloto. Si tienes preguntas, escríbenos a hola@hogui.app.</p><div><button class="btn btn-ghost" id="out">Cerrar sesión</button></div></div>`; $('#out').onclick = H.logout; return; }
     render();
   }
@@ -84,8 +84,10 @@
           <div class="field"><label for="a-p">Celular (WhatsApp)</label><input class="input" id="a-p" type="tel" inputmode="tel" placeholder="09XXXXXXXX" value="${esc(me.phone || '')}"></div></div>
           <div class="field"><label for="a-s">¿En qué sector prefieres trabajar?</label><select class="input" id="a-s"><option value="">Elige un sector</option>${C.SECTORES.map(s => `<option value="${s.id}" ${p.sector === s.id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></div>
           <div class="field"><span class="label">¿En qué tareas eres más fuerte?</span><div class="checks">${C.TAREAS.map(t => `<label class="chip"><input type="checkbox" value="${esc(t)}" ${(p.skills || []).includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>
+          <div class="field"><label for="a-o">Otras habilidades (opcional)</label><input class="input" id="a-o" maxlength="200" placeholder="Ejemplo: cuidado de plantas, limpieza de muebles de cuero, cocina básica" value="${esc((p.skills || []).filter(x => !C.TAREAS.includes(x)).join(', '))}"><span class="hint">Escríbelas separadas por comas. Los hogares las verán en tu perfil.</span></div>
           <div class="field"><label for="a-e">Tu experiencia</label><textarea class="input" id="a-e" maxlength="600" placeholder="Cuántos años llevas limpiando casas, si has trabajado en empresas, etc.">${esc(p.experience || '')}</textarea></div>
           <div class="field"><label for="a-a">Cuéntanos sobre ti (opcional)</label><textarea class="input" id="a-a" maxlength="600">${esc(p.about || '')}</textarea></div>
+          ${okTerms ? '' : H.agreeBox('pro')}
           <p class="error" hidden></p>
           <div><button class="btn btn-main" type="submit">${pro ? 'Actualizar postulación' : 'Enviar postulación'}</button></div>
         </form>
@@ -94,10 +96,12 @@
     $('#fa').onsubmit = async e => {
       e.preventDefault();
       const err = $('.error', e.target);
-      const d = { p_name: $('#a-n').value.trim(), p_phone: $('#a-p').value.replace(/[^\d+]/g, ''), p_sector: $('#a-s').value, p_skills: $$('.chip input:checked').map(i => i.value), p_experience: $('#a-e').value.trim(), p_about: $('#a-a').value.trim() };
+      const d = { p_name: $('#a-n').value.trim(), p_phone: $('#a-p').value.replace(/[^\d+]/g, ''), p_sector: $('#a-s').value, p_skills: [...$$('.chip input:checked').map(i => i.value), ...$('#a-o').value.split(',').map(x => x.trim()).filter(Boolean)].slice(0, 15), p_experience: $('#a-e').value.trim(), p_about: $('#a-a').value.trim() };
       if (d.p_name.length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; err.hidden = false; return; }
       if (!/^(\+?593|0)9\d{8}$/.test(d.p_phone)) { err.textContent = 'Escribe un celular de Ecuador, por ejemplo 0991234567.'; err.hidden = false; return; }
       if (!d.p_sector) { err.textContent = 'Elige un sector.'; err.hidden = false; return; }
+      if (!okTerms && !$('#agree').checked) { err.textContent = 'Para postular, acepta los términos para profesionales.'; err.hidden = false; return; }
+      if (!okTerms) { const { error: te } = await H.acceptTerms('pro'); if (te) { err.textContent = 'No pudimos registrar tu aceptación. Recarga la página.'; err.hidden = false; return; } }
       const { error } = await sb.rpc('apply_pro', d);
       if (error) { err.textContent = 'No pudimos enviar tu postulación. Inténtalo otra vez.'; err.hidden = false; return; }
       if (!pro) sb.functions.invoke('notify', { body: { type: 'new_pro' } }).catch(() => {});
