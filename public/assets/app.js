@@ -161,3 +161,11 @@ function agreeBox(kind) {
 }
 
 Object.assign(window.H, { hasTerms, acceptTerms, agreeBox });
+
+// Copiar el correo de contacto (en vez de abrir la app de correo del equipo).
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const v = b.dataset.copy;
+  try { await navigator.clipboard.writeText(v); window.H.toast(`Correo copiado: ${v}`); }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(b); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); window.H.toast('Selecciona y copia el correo.'); }
+});

@@ -156,3 +156,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .agree input{width:20px;height:20px;accent-color:#007C7C;margin-top:2px;flex:none;cursor:pointer}
 /* Estados en verde */
 .badge.b-live{background:#DCF5E6;color:#0B6B3A}
+
+/* Correo copiable */
+button.copy{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-decoration-color:rgba(127,127,127,.5);text-underline-offset:3px}
+button.copy.link{color:#005F5F;font-weight:600}
+button.copy:focus-visible{outline:3px solid #80D7CF;outline-offset:2px;border-radius:4px}
