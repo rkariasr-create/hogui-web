@@ -61,7 +61,7 @@
     if (!sb) { root.innerHTML = '<div class="notice">Estamos terminando de conectar el portal. Vuelve en unos minutos.</div>'; return; }
     if (!(await H.session())) {
       root.innerHTML = '<div class="panel" style="max-width:460px;margin:24px auto" id="lg"></div>';
-      H.mountLogin($('#lg'), { title: 'Portal de profesionales', note: 'Ingresa o crea tu cuenta con tu correo. Te enviaremos un código de 6 dígitos.', onDone: start });
+      H.mountLogin($('#lg'), { title: 'Portal de profesionales', note: 'Ingresa o crea tu cuenta con tu correo. Te enviaremos un código a tu correo.', onDone: start });
       return;
     }
     me = await H.profile();

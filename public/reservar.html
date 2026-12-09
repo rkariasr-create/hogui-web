@@ -31,6 +31,8 @@
 .map-search{position:absolute;left:12px;right:12px;top:12px;z-index:600}
 .map-search input{width:100%;height:48px;border:0;border-radius:14px;padding:0 16px 0 44px;font:inherit;font-size:1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356636B' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 14px center/20px no-repeat;box-shadow:0 6px 20px rgba(0,40,40,.16)}
 .map-search input:focus{outline:3px solid #80D7CF}
+.sbox{position:relative}.sbox input{padding-right:96px}
+#q-go{position:absolute;right:6px;top:6px;height:36px;padding:0 14px;border:0;border-radius:10px;background:#007C7C;color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .sugs{list-style:none;margin:6px 0 0;padding:6px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,40,40,.18);max-height:240px;overflow:auto}
 .sugs button{all:unset;display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:.95rem}
 .sugs button:hover,.sugs button:focus-visible{background:var(--surface)}
@@ -97,7 +99,7 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
 .sheet-in{width:min(460px,100%);background:#fff;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .25s ease}
 @media (min-width:600px){.sheet{align-items:center}.sheet-in{border-radius:24px}}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
-.otp6{font-size:2rem;letter-spacing:.5em;text-align:center;font-weight:750;font-variant-numeric:tabular-nums;height:64px}
+.otp6{font-size:1.8rem;letter-spacing:.32em;text-align:center;font-weight:750;font-variant-numeric:tabular-nums;height:64px}
 .done{max-width:560px;margin:24px auto;text-align:center;display:grid;gap:14px;justify-items:center}
 .done .ok{width:64px;height:64px;border-radius:50%;background:#DCF5E6;color:#0B6B3A;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.sheet-in{animation:none}.pin{transition:none}}
@@ -122,8 +124,8 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
           <div class="pin-dot"></div>
           <div class="pin"><svg width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 38 31 38 19A18 18 0 0 0 2 19c0 12 18 32 18 32z" fill="#007C7C"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg></div>
           <div class="map-search">
-            <input id="q" type="search" placeholder="Busca tu calle o edificio" autocomplete="off" aria-label="Buscar dirección" aria-controls="sugs">
-            <ul class="sugs" id="sugs" hidden></ul>
+            <div class="sbox"><input id="q" type="search" enterkeyhint="search" placeholder="Calle, edificio o lugar cercano" autocomplete="off" aria-label="Buscar dirección" aria-controls="sugs"><button type="button" id="q-go">Buscar</button></div>
+            <ul class="sugs" id="sugs" role="listbox" hidden></ul>
           </div>
           <p class="zoomhint" id="zoomhint" hidden>Acerca el mapa hasta tu puerta</p>
           <button class="gps" type="button" id="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Usar mi ubicación</button>
@@ -176,8 +178,8 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <form class="sheet-in" id="codeform" novalidate>
     <h2 id="sh-t" style="font-size:1.4rem">Escribe el código</h2>
-    <p class="muted">Te enviamos un código de 6 dígitos a <b id="sh-mail"></b>. Revisa también la carpeta de spam o promociones.</p>
-    <input class="input otp6" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="Código de 6 dígitos">
+    <p class="muted">Te enviamos un código de <span id="sh-len"></span> dígitos a <b id="sh-mail"></b>. Revisa también la carpeta de spam o promociones.</p>
+    <input class="input otp6" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="Código del correo">
     <p class="error" id="code-err" hidden></p>
     <button class="btn btn-main btn-block" type="submit" id="code-go">Confirmar reserva</button>
     <div class="row" style="justify-content:space-between;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="resend" disabled>Reenviar código</button><button class="btn btn-ghost btn-sm" type="button" id="sh-close">Cambiar correo</button></div>
@@ -192,6 +194,7 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
 {
   const { C, sb, $, $$, esc, money, fmtDate, toast } = H;
   const KEY = 'hogui_reserva2';
+  const withTimeout = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(() => r(null), ms))]);
   const q = new URLSearchParams(location.search);
   let st = {};
   try { st = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
@@ -247,7 +250,7 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
     box.classList.remove('moving');
     const c = map.getCenter(); st.lat = +c.lat.toFixed(6); st.lng = +c.lng.toFixed(6); st.zoom = map.getZoom(); save();
     whereStatus();
-    clearTimeout(revT); revT = setTimeout(reverse, 450);
+    clearTimeout(revT); revT = setTimeout(reverse, 1100);
   });
   map.on('dragstart zoomstart', () => { touched = true; });
 
@@ -263,32 +266,74 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
   async function reverse() {
     const k = st.lat + ',' + st.lng; if (k === lastRev || !touched) return; lastRev = k;
     try {
-      const r = await fetch(`https://photon.komoot.io/reverse?lat=${st.lat}&lon=${st.lng}&lang=default&limit=1`);
-      const f = (await r.json()).features?.[0]?.properties;
-      if (!f) return;
-      const street = [f.street || f.name, f.housenumber].filter(Boolean).join(' ');
-      const sub = [f.district || f.locality, f.city].filter(Boolean).join(', ');
-      $('#w-name').textContent = street || f.name || 'Ubicación seleccionada';
-      if (H.sectorAt(st.lat, st.lng)) $('#w-sub').textContent = sub || 'Revisa que el pin esté en tu puerta.';
-      if (!$('#addr').value.trim() && street) { $('#addr').value = street; st.addr = street; save(); mark(); }
+      const r = await withTimeout(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=es&zoom=18&lat=${st.lat}&lon=${st.lng}`).then(r => r.json()), 6000);
+      if (!r || !r.address || k !== st.lat + ',' + st.lng) return;
+      const a = r.address;
+      const street = [a.road, a.house_number].filter(Boolean).join(' ');
+      const place = r.name && r.name !== a.road ? r.name : '';
+      const sub = [a.neighbourhood || a.suburb || a.quarter, a.city || a.town].filter(Boolean).join(', ');
+      $('#w-name').textContent = place || street || 'Ubicación seleccionada';
+      if (H.sectorAt(st.lat, st.lng)) $('#w-sub').textContent = [place ? street : '', sub].filter(Boolean).join(' · ') || 'Revisa que el pin esté en tu puerta.';
+      if (!$('#addr').value.trim() && street) { $('#addr').value = street; st.addr = street; save(); mark(); summary(); }
     } catch (e) {}
   }
-  // Búsqueda
-  let sT, sCtl;
+  // Búsqueda: sugerencias mientras escribes (Photon) y búsqueda al presionar Enter o "Buscar" (Nominatim).
+  const VB = '-78.56,-0.05,-78.38,-0.30';
+  let sT, sCtl, results = [], active = -1;
+  const fromNom = x => { const a = x.address || {}; const t = x.name || [a.road, a.house_number].filter(Boolean).join(' ') || x.display_name.split(',')[0]; const sub = [a.road && x.name ? a.road : '', a.neighbourhood || a.suburb || a.quarter, a.city || a.town].filter(Boolean).join(', '); return { t, sub, lat: +x.lat, lng: +x.lon }; };
+  const fromPh = f => { const p = f.properties; return { t: [p.name || p.street, p.name ? '' : p.housenumber].filter(Boolean).join(' '), sub: [p.name && p.street ? p.street : '', p.locality || p.district, p.city].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] }; };
+  async function nominatim(q) {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=es&countrycodes=ec&viewbox=${VB}&bounded=1&limit=6&q=${encodeURIComponent(q)}`);
+    return (await r.json()).map(fromNom);
+  }
+  async function photon(q, signal) {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=-0.188&lon=-78.477&limit=6&bbox=-78.56,-0.30,-78.38,-0.05`, { signal });
+    return ((await r.json()).features || []).map(fromPh);
+  }
+  const dedupe = list => list.filter((a, i) => a.t && list.findIndex(b => Math.abs(a.lat - b.lat) < .0004 && Math.abs(a.lng - b.lng) < .0004) === i).slice(0, 7);
+  function showList(list, note) {
+    results = list; active = -1;
+    const ul = $('#sugs');
+    ul.innerHTML = list.map((x, i) => `<li><button type="button" role="option" data-i="${i}">${esc(x.t)}<small>${esc(x.sub)}</small></button></li>`).join('') + (note ? `<li class="hint" style="padding:10px 12px">${note}</li>` : '');
+    ul.hidden = false;
+  }
+  function pick(x) {
+    touched = true; map.flyTo([x.lat, x.lng], 18, { duration: .8 });
+    $('#sugs').hidden = true; $('#q').value = x.t; $('#q').blur();
+    $('#w-name').textContent = x.t; $('#w-sub').textContent = 'Listo. Si hace falta, mueve el mapa para dejar el pin justo en tu puerta.';
+    if (!$('#addr').value.trim()) { $('#addr').value = x.t; st.addr = x.t; save(); }
+  }
+  $('#sugs').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) pick(results[+b.dataset.i]); });
+  async function fullSearch() {
+    const v = $('#q').value.trim(); if (v.length < 3) return;
+    clearTimeout(sT); sCtl?.abort();
+    showList([], 'Buscando…');
+    let list = [];
+    try {
+      const [n, ph] = await Promise.all([withTimeout(nominatim(v).catch(() => []), 6000), withTimeout(photon(v + ' Quito').catch(() => []), 3500)]);
+      list = dedupe([...(n || []), ...(ph || [])]);
+      // Direcciones de Quito con cruce ("Shyris y Suecia"): si no hay resultado, busca la calle principal.
+      if (!list.length && /\s(y|e)\s/i.test(v)) { const main = v.split(/\s(?:y|e)\s/i)[0]; list = dedupe((await withTimeout(nominatim(main).catch(() => []), 6000)) || []); if (list.length) return showList(list, 'Elige tu calle y luego mueve el mapa hasta la esquina exacta.'); }
+    } catch (e) {}
+    showList(list, list.length ? '' : 'No encontramos esa dirección. Prueba con una calle, un edificio o un lugar conocido cercano, o usa tu ubicación.');
+  }
   $('#q').addEventListener('input', e => {
     clearTimeout(sT); const v = e.target.value.trim();
     if (v.length < 3) { $('#sugs').hidden = true; return; }
     sT = setTimeout(async () => {
-      try {
-        sCtl?.abort(); sCtl = new AbortController();
-        const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(v + ' Quito')}&lat=-0.188&lon=-78.477&limit=6&bbox=-78.56,-0.30,-78.38,-0.05`, { signal: sCtl.signal });
-        const fs = (await r.json()).features || [];
-        $('#sugs').innerHTML = fs.length ? fs.map((f, i) => { const p = f.properties; const t = [p.name || p.street, p.housenumber].filter(Boolean).join(' '); const s = [p.street && p.name ? p.street : '', p.district, p.city].filter(Boolean).join(', '); return `<li><button type="button" data-i="${i}">${esc(t)}<small>${esc(s)}</small></button></li>`; }).join('') : '<li class="hint" style="padding:10px 12px">Sin resultados. Mueve el mapa o usa tu ubicación.</li>';
-        $('#sugs').hidden = false;
-        $$('#sugs button').forEach(b => b.onclick = () => { const f = fs[+b.dataset.i]; const [lng, lat] = f.geometry.coordinates; touched = true; map.setView([lat, lng], 18); $('#sugs').hidden = true; $('#q').value = ''; $('#w-sub').textContent = 'Ajusta el pin justo en tu puerta.'; });
-      } catch (e) {}
-    }, 350);
+      sCtl?.abort(); sCtl = new AbortController();
+      const ph = await withTimeout(photon(v + ' Quito', sCtl.signal).catch(() => null), 3000);
+      if (ph && ph.length && $('#q').value.trim() === v) showList(dedupe(ph), 'Presiona Enter para ver más resultados.');
+    }, 300);
   });
+  $('#q').addEventListener('keydown', e => {
+    const items = $$('#sugs button[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!items.length) return; e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[active].focus(); }
+    if (e.key === 'Enter') { e.preventDefault(); fullSearch(); }
+    if (e.key === 'Escape') $('#sugs').hidden = true;
+  });
+  $('#sugs').addEventListener('keydown', e => { const items = $$('#sugs button[data-i]'); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[active].focus(); } });
+  $('#q-go').addEventListener('click', fullSearch);
   document.addEventListener('click', e => { if (!e.target.closest('.map-search')) $('#sugs').hidden = true; });
   // GPS
   $('#gps').onclick = () => {
@@ -379,7 +424,7 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
   $$('[data-go]').forEach(b => b.addEventListener('click', go));
 
   function openSheet() {
-    $('#sh-mail').textContent = mail; $('#code').value = ''; $('#code-err').hidden = true; $('#sheet').hidden = false;
+    $('#sh-mail').textContent = mail; $('#sh-len').textContent = C.OTP_LEN; $('#code').value = ''; $('#code-err').hidden = true; $('#sheet').hidden = false;
     setTimeout(() => $('#code').focus(), 60);
     let s = 30; const r = $('#resend'); r.disabled = true; clearInterval(resendT);
     resendT = setInterval(() => { s--; r.textContent = s > 0 ? `Reenviar en ${s} s` : 'Reenviar código'; if (s <= 0) { r.disabled = false; clearInterval(resendT); } }, 1000);
@@ -387,10 +432,10 @@ details.more > div{display:grid;gap:12px;margin-top:12px}
   $('#sh-close').onclick = () => { $('#sheet').hidden = true; $('#d-mail')?.focus(); };
   $('#resend').onclick = async () => { try { await H.sendCode(mail); toast('Te enviamos un código nuevo.'); openSheet(); } catch (e) { toast('Espera un minuto antes de pedir otro código.'); } };
   $('#sheet').addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheet').hidden = true; });
-  $('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); if (e.target.value.length === 6) $('#codeform').requestSubmit(); });
+  $('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); if (e.target.value.length === C.OTP_LEN) $('#codeform').requestSubmit(); });
   $('#codeform').addEventListener('submit', async e => {
     e.preventDefault(); const code = $('#code').value; const ce = $('#code-err');
-    if (code.length < 6) { ce.textContent = 'Escribe los 6 dígitos del código.'; ce.hidden = false; return; }
+    if (code.length < C.OTP_LEN) { ce.textContent = `Escribe los ${C.OTP_LEN} dígitos del código.`; ce.hidden = false; return; }
     const b = $('#code-go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
     try {
       session = await H.verifyCode(mail, code);

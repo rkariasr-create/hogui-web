@@ -57,7 +57,7 @@
   function wa(text) { return 'https://wa.me/' + C.WHATSAPP + '?text=' + encodeURIComponent(text); }
 
   // Bloque reutilizable de inicio de sesión con código al correo.
-  function mountLogin(el, { title = 'Ingresa con tu correo', note = 'Te enviaremos un código de 6 dígitos. No necesitas contraseña.', onDone }) {
+  function mountLogin(el, { title = 'Ingresa con tu correo', note = 'Te enviaremos un código a tu correo. No necesitas contraseña.', onDone }) {
     if (!sb) { el.innerHTML = '<div class="notice">Estamos terminando de conectar las cuentas. Vuelve a intentarlo en unos minutos o escríbenos por WhatsApp.</div>'; return; }
     el.innerHTML = `
       <form class="stack" data-step="email" novalidate>
