@@ -28,6 +28,12 @@
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 .cta-end{background:#007C7C}.cta-end h2{color:#fff}.cta-end .btn-main{background:#80D7CF;color:#000}.cta-end .btn-main:hover{background:#9FE3DC}
 .qnote{margin-top:12px;font-size:.9rem;color:#3E4A52}
+.rail{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail a{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.7);color:#3E4A52;font-weight:650;font-size:.93rem;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,95,95,.12)}
+.rail a span{font-size:.72rem;font-weight:700;color:#005F5F;background:#E3F3F1;border-radius:999px;padding:2px 8px}
+.rail a.r-on{background:#0A0A0A;color:#fff;box-shadow:none}
+.rail a:not(.r-on):hover{background:#fff}
 </style>
 </head>
 <body>
@@ -38,6 +44,7 @@
     <a href="#como-funciona">Cómo funciona</a>
     <a href="#incluye">Qué incluye</a>
     <a href="#seguridad">Seguridad</a>
+    <a href="#pronto">Próximamente</a>
     <a href="profesionales.html">Profesionales</a>
   </nav>
   <div class="top-actions">
@@ -58,7 +65,7 @@
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(128,215,207,0)}}
 .hero h1{color:#000;font-size:clamp(2.6rem,5.6vw,4.5rem);letter-spacing:-.045em;line-height:1;margin-bottom:20px;max-width:13ch}
 .hero .lead{color:#3E4A52;font-size:clamp(1.05rem,1.5vw,1.2rem);margin-bottom:30px;max-width:30em}
-.pill{background:#FFFFFF;color:var(--ink);border-radius:22px;padding:8px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) auto;align-items:stretch;box-shadow:0 24px 50px -24px rgba(0,70,70,.35),0 1px 2px rgba(0,0,0,.06)}
+.pill{background:#FFFFFF;color:var(--ink);border-radius:22px;padding:8px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.2fr) auto;align-items:stretch;box-shadow:0 24px 50px -24px rgba(0,70,70,.35),0 1px 2px rgba(0,0,0,.06)}
 .seg-f{position:relative;padding:10px 14px;border-radius:16px;display:grid;gap:2px;cursor:pointer;transition:background-color .15s}
 .seg-f:hover,.seg-f:focus-within{background:var(--surface)}
 .seg-f+.seg-f::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
@@ -113,6 +120,13 @@
         <span class="pilot"><i></i>Piloto abierto en el norte de Quito</span>
         <h1>Recupera tu tiempo. Vuelve a casa en calma.</h1>
         <p class="lead">Mientras vives tu día, una profesional de confianza deja tu casa limpia. Tú solo eliges cuándo.</p>
+        <nav class="rail" aria-label="Servicios">
+          <a class="r-on" href="#reservar" aria-current="true">Limpieza</a>
+          <a href="#v-chef" data-v="chef">Chef<span>Pronto</span></a>
+          <a href="#v-mascotas" data-v="mascotas">Mascotas<span>Pronto</span></a>
+          <a href="#v-jardin" data-v="jardin">Jardinería<span>Pronto</span></a>
+          <a href="#v-arreglos" data-v="arreglos">Arreglos<span>Pronto</span></a>
+        </nav>
         <form class="pill" id="quick" novalidate aria-label="Reservar limpieza">
           <label class="seg-f wide"><span>Día</span><select id="q-date"></select></label>
           <label class="seg-f"><span>Llegada</span><select id="q-time"></select></label>
@@ -506,6 +520,53 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- Próximamente: nuevas verticales -->
+<style>
+.soon{padding-top:clamp(72px,9vw,120px)}
+.soon-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:28px}
+.soon-head p{max-width:34em}
+.soon-badge{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:.9rem;color:#005F5F;background:#E3F3F1;border-radius:999px;padding:6px 14px 6px 10px;margin-bottom:14px}
+.soon-badge i{width:8px;height:8px;border-radius:50%;background:#007C7C;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,124,124,.45)}70%{box-shadow:0 0 0 10px rgba(0,124,124,0)}100%{box-shadow:0 0 0 0 rgba(0,124,124,0)}}
+.verts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vert{position:relative;display:grid;gap:12px;align-content:start;background:#fff;border-radius:24px;padding:22px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:100px;transition:transform .25s,box-shadow .25s}
+.vert:hover{transform:translateY(-3px)}
+.vert.hl{box-shadow:var(--shadow),inset 0 0 0 2px #007C7C}
+.vert .art{position:relative;height:132px;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+.vert .art svg{width:64px;height:64px;position:relative;z-index:1;filter:blur(.4px)}
+.vert .art::after{content:"";position:absolute;inset:0;backdrop-filter:blur(1.5px);background:linear-gradient(180deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.35))}
+.vert .lock{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:rgba(10,10,10,.78);color:#fff;font-size:.78rem;font-weight:650;border-radius:999px;padding:5px 10px 5px 8px}
+.vert .lock svg{width:12px;height:12px}
+.vert h3{font-size:1.15rem}
+.vert p{color:var(--muted);font-size:.93rem;line-height:1.45}
+.vert .stat{font-size:.85rem;font-weight:650;color:#005F5F}
+.vert .stat b{font-size:1.05rem}
+.vert form{display:grid;gap:8px}
+.vert .input{height:44px}
+.vert .ok{display:flex;gap:10px;align-items:center;background:#DCF5E6;color:#0B6B3A;border-radius:12px;padding:10px 12px;font-weight:600;font-size:.92rem}
+.a-chef{background:linear-gradient(135deg,#FBEBD9,#F6D9BC)}.a-pet{background:linear-gradient(135deg,#E3F3F1,#BFE6E1)}.a-garden{background:linear-gradient(135deg,#E6F2DF,#C9E4BD)}.a-fix{background:linear-gradient(135deg,#E7ECF3,#CBD7E6)}
+.soon-foot{margin-top:18px;color:var(--muted);font-size:.9rem}
+@media (max-width:1020px){.verts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.soon-head{grid-template-columns:minmax(0,1fr)}
+  .verts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 calc(-1 * max(5vw,20px));padding:4px max(5vw,20px) 18px;-webkit-overflow-scrolling:touch}
+  .verts::-webkit-scrollbar{display:none}
+  .vert{flex:0 0 78%;scroll-snap-align:center}}
+@media (prefers-reduced-motion:reduce){.soon-badge i{animation:none}.vert{transition:none}}
+</style>
+<section class="soon" id="pronto" aria-labelledby="pronto-t">
+  <div class="wrap">
+    <div class="soon-head reveal">
+      <div>
+        <span class="soon-badge"><i></i>Próximamente en Hogui</span>
+        <h2 id="pronto-t">Tu casa, resuelta de punta a punta</h2>
+        <p class="lead">Estamos preparando los servicios que más nos pidieron los hogares de Quito. Anótate y entra antes que nadie: los primeros de la lista serán nuestros hogares fundadores.</p>
+      </div>
+    </div>
+    <div class="verts" id="verts"></div>
+    <p class="soon-foot">Los porcentajes vienen de nuestra encuesta a hogares del norte de Quito. Sin fechas prometidas: te escribimos cuando cada servicio esté listo.</p>
+  </div>
+</section>
+
 <!-- Profesionales -->
 <style>
 .pros-b{padding-top:14px}
@@ -587,6 +648,55 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   date.addEventListener('change', fillTimes);
   $('#quick').addEventListener('submit', e => { e.preventDefault(); location.href = 'reservar.html?' + new URLSearchParams({ d: date.value, t: time.value, p: plan.value }); });
   $$('[data-plan]').forEach(a => a.addEventListener('click', () => { plan.value = a.dataset.plan; fillDays(); fillTimes(); label(); }));
+  // Próximamente: servicios bloqueados con lista de espera
+  (() => {
+    const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const V = [
+      { id: 'chef', cls: 'a-chef', t: 'Chef a domicilio', d: 'Escoge al chef ideal para cada ocasión: una cena especial, un cumpleaños o la comida de la semana.', pct: '42,1', c: '#B5652E',
+        svg: '<path d="M16 34h32v14a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z"/><path d="M16 34a9 9 0 0 1 3-17 11 11 0 0 1 26 0 9 9 0 0 1 3 17"/><path d="M24 42v4M32 40v6M40 42v4"/>' },
+      { id: 'mascotas', cls: 'a-pet', t: 'Paseo de mascotas', d: 'Paseadores de confianza para que tu perro salga a caminar aunque tú no tengas tiempo.', pct: '33,9', c: '#007C7C',
+        svg: '<ellipse cx="32" cy="42" rx="11" ry="9"/><circle cx="18" cy="28" r="5"/><circle cx="46" cy="28" r="5"/><circle cx="25" cy="17" r="5"/><circle cx="39" cy="17" r="5"/>' },
+      { id: 'jardin', cls: 'a-garden', t: 'Jardinería', d: 'Mantén tu jardín y tus plantas siempre hermosos, sin dedicarle tus fines de semana.', pct: '31,4', c: '#3F7D3A',
+        svg: '<path d="M32 54V30"/><path d="M32 34c0-10 8-18 18-18 0 10-8 18-18 18z"/><path d="M32 40c0-8-6-14-14-14 0 8 6 14 14 14z"/><path d="M20 54h24"/>' },
+      { id: 'arreglos', cls: 'a-fix', t: 'Electricidad y plomería', d: 'Arreglos del hogar con técnicos revisados, el mismo día que lo necesitas.', pct: '30,6', c: '#2E4F7A',
+        svg: '<path d="M40 12a10 10 0 0 0-12 13L13 40a4 4 0 0 0 6 6l15-15a10 10 0 0 0 13-12l-6 6-6-2-2-6z"/>' }
+    ];
+    $('#verts').innerHTML = V.map(v => `<article class="vert" id="v-${v.id}">
+        <div class="art ${v.cls}"><span class="lock">${LOCK}Próximamente</span><svg viewBox="0 0 64 64" fill="none" stroke="${v.c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v.svg}</svg></div>
+        <h3>${esc(v.t)}</h3><p>${esc(v.d)}</p>
+        <p class="stat" data-stat="${v.id}"><b>${v.pct}%</b> de los hogares encuestados lo quiere</p>
+        <form novalidate data-v="${v.id}"><input class="input" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" aria-label="Tu correo para ${esc(v.t)}"><button class="btn btn-dark btn-block" type="submit">Quiero ser de los primeros</button><p class="error" hidden></p></form>
+      </article>`).join('');
+    const sb = H.sb;
+    const key = 'hogui_wait';
+    let done = {}; try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+    const okBox = () => '<div class="ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Estás en la lista. Te avisaremos primero.</div>';
+    $$('#verts form').forEach(f => { if (done[f.dataset.v]) f.outerHTML = okBox(); });
+    (async () => {
+      if (!sb) return;
+      const s = await H.session(); if (s) $$('#verts input[type=email]').forEach(i => i.value = s.user.email);
+      const { data } = await sb.rpc('waitlist_counts');
+      (data || []).forEach(r => { if (r.n >= 25) { const el = $(`[data-stat="${r.vertical}"]`); if (el) el.innerHTML = `<b>${r.n}</b> hogares ya están en la lista`; } });
+    })();
+    $('#verts').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target, v = f.dataset.v, mail = $('input', f).value.trim(), err = $('.error', f);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { err.textContent = 'Escribe un correo válido.'; err.hidden = false; return; }
+      const b = $('button', f); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+      const { error } = sb ? await sb.rpc('join_waitlist', { p_vertical: v, p_email: mail }) : { error: true };
+      if (error) { b.disabled = false; b.textContent = 'Quiero ser de los primeros'; err.textContent = (error.message || '').includes('Hogui:') ? error.message.split('Hogui:')[1].trim() : 'No pudimos anotarte. Inténtalo otra vez.'; err.hidden = false; return; }
+      done[v] = 1; try { localStorage.setItem(key, JSON.stringify(done)); } catch (x) {}
+      f.outerHTML = okBox();
+      // Sugiere los otros servicios con el mismo correo
+      $$('#verts input[type=email]').forEach(i => { if (!i.value) i.value = mail; });
+    });
+    // Desde la barra de servicios de la portada
+    $$('.rail a[data-v]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); const card = $('#v-' + a.dataset.v);
+      card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center', inline: 'center' });
+      $$('.vert').forEach(c => c.classList.toggle('hl', c === card));
+      setTimeout(() => $('input', card)?.focus({ preventScroll: true }), 700);
+    }));
+  })();
   $('#zone-list').innerHTML = C.SECTORES.map(s => `<li><span>${esc(s.nombre)}</span><span class="tag t-on">Disponible</span></li>`).join('') + C.PROXIMAMENTE.map(z => `<li><span class="muted">${esc(z)}</span><span class="tag t-soon">Próximamente</span></li>`).join('');
   // Escena que se ordena con el scroll
   (() => {

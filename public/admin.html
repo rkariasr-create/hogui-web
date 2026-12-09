@@ -148,7 +148,9 @@ td .row{gap:6px}
     });
   }
 
+  let WL = null;
   function reportes() {
+    if (WL === null) { WL = []; sb.from('waitlist').select('vertical').then(({ data }) => { WL = data || []; if (tab === 'reportes') reportes(); }); }
     const valid = B.filter(b => b.status !== 'cancelada');
     const paid = B.filter(b => ['confirmada', 'asignada', 'en_camino', 'en_curso', 'completada'].includes(b.status));
     const groups = new Set(valid.map(b => b.group_code)).size;
@@ -162,7 +164,7 @@ td .row{gap:6px}
       <div class="rep">${bars('Visitas por estado', count(B, b => H.ESTADOS[b.status]))}${bars('Visitas por sector', count(valid, b => sectorName(b.sector)))}
       ${bars('Día de la semana preferido', count(valid, b => days[new Date(b.service_date + 'T12:00').getDay()]))}${bars('Duración elegida', count(valid, b => C.PLANES[b.plan].nombre))}
       ${bars('Hora de llegada', count(valid, b => fmtTime(b.start_time)).sort())}${bars('Tareas más pedidas', count(valid, b => b.priorities || []))}
-      ${bars('Tipo de vivienda', count(valid, b => (C.VIVIENDAS.find(v => v.id === b.home_type) || {}).nombre))}${bars('Profesionales por estado', count(P, p => ({ pending: 'Nuevas', approved: 'Activas', rejected: 'No aprobadas', paused: 'En pausa' })[p.status]))}</div>
+      ${bars('Tipo de vivienda', count(valid, b => (C.VIVIENDAS.find(v => v.id === b.home_type) || {}).nombre))}${bars('Lista de espera: próximos servicios', count(WL || [], w => ({ chef: 'Chef a domicilio', mascotas: 'Paseo de mascotas', jardin: 'Jardinería', arreglos: 'Electricidad y plomería' })[w.vertical]))}${bars('Profesionales por estado', count(P, p => ({ pending: 'Nuevas', approved: 'Activas', rejected: 'No aprobadas', paused: 'En pausa' })[p.status]))}</div>
       <p class="hint" style="margin-top:14px">Datos en vivo de la base de datos. Para analizarlos en Excel, usa "Descargar CSV" en Reservas con el filtro "Todas".</p>`;
   }
 

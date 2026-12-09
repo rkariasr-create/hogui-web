@@ -268,3 +268,7 @@ revoke all on public.profiles, public.pros, public.bookings, public.settings fro
 -- create_booking(p_lat, p_lng, p_address, p_ref, p_date, p_time, p_plan, p_tasks, p_notes): sector por coordenadas,
 -- llegada cada 30 min desde 08:00 (hasta 14:00 en 4 h; hasta 09:00 en 8 h), mínimo 1 hora de anticipación (hora de Ecuador).
 -- pro_bookings() ahora devuelve lat y lng.
+
+-- 9-dic-2026: lista de espera de próximos servicios (migración waitlist_verticals):
+-- tabla waitlist(vertical 'chef'|'mascotas'|'jardin'|'arreglos', email, user_id), solo el admin la lee;
+-- join_waitlist(vertical, email) para anon y authenticated; waitlist_counts() para mostrar cifras (la web solo las muestra desde 25).
