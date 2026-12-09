@@ -4,6 +4,25 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
+// Solo se monta si el equipo lo aguanta con holgura; si no, queda la ilustración liviana.
+export function canRun3D() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (navigator.connection && navigator.connection.saveData) return false;
+  if ((navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4) return false;
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return false;
+    // Gráficos integrados antiguos de Intel (Mac de 2012 a 2016 y similares): mejor la versión liviana.
+    if (/Intel.*(HD Graphics( [2-6]\d{2,3})?|Iris( Pro)?( Graphics)? ?(5\d{3}|6\d{3})?)$/i.test(name) && !/Iris (Xe|Plus)/i.test(name)) return false;
+    return true;
+  } catch (e) { return false; }
+}
+
 export function mountRoom(holder) {
   const canvas = document.createElement('canvas');
   canvas.className = 'room3d';
@@ -12,7 +31,7 @@ export function mountRoom(holder) {
 
   const mobile = matchMedia('(max-width: 860px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -148,7 +167,7 @@ export function mountRoom(holder) {
   scene.add(new THREE.HemisphereLight('#F4FBFB', '#B9A88E', 0.55));
   const sunL = new THREE.DirectionalLight('#FFF1DC', 2.6);
   sunL.position.set(-5, 5.5, 1.2); sunL.target.position.set(0.3, 0, -0.4); scene.add(sunL.target);
-  sunL.castShadow = true; sunL.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  sunL.castShadow = true; sunL.shadow.mapSize.set(1024, 1024);
   Object.assign(sunL.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 1, far: 14 }); sunL.shadow.bias = -0.0004; sunL.shadow.normalBias = 0.02; sunL.shadow.radius = 4;
   scene.add(sunL);
   const fill = new THREE.DirectionalLight('#DDEFF2', 0.35); fill.position.set(4, 3, 5); scene.add(fill);
@@ -189,21 +208,32 @@ export function mountRoom(holder) {
 
   // ---------- Bucle: suaviza el avance y dibuja solo cuando hace falta ----------
   let goal = 0, cur = -1, visible = true, last = performance.now(), raf = 0;
+  let dead = false;
   function size() {
+    if (dead) return;
     const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h) return;
+    // Tope de píxeles para no exigir de más a la tarjeta gráfica en pantallas grandes.
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1400000 / (w * h))));
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); cur = -1; kick();
   }
   function frame(now) {
-    raf = 0; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    raf = 0; if (dead) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const next = cur < 0 ? goal : cur + (goal - cur) * (1 - Math.exp(-dt * 7));
     const moving = Math.abs(goal - next) > 0.0004;
     if (cur < 0 || Math.abs(next - cur) > 0.00005) { cur = moving ? next : goal; apply(cur); renderer.render(scene, camera); }
     if (moving && visible) kick();
   }
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function kick() { if (!raf && !dead && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   addEventListener('hogui:scene', e => { goal = e.detail; kick(); });
   new ResizeObserver(size).observe(holder);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(holder);
+  // Si el navegador corta la tarjeta gráfica, se apaga la escena y vuelve la ilustración.
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; holder.classList.remove('is3d'); canvas.remove(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  // Si un cuadro tarda demasiado de forma sostenida, el equipo va justo: volvemos a la versión liviana.
+  let slow = 0, t0 = 0;
+  const _render = renderer.render.bind(renderer);
+  renderer.render = (sc, cam) => { t0 = performance.now(); _render(sc, cam); const d = performance.now() - t0; slow = d > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 6 && !dead) { dead = true; holder.classList.remove('is3d'); setTimeout(() => { renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); }, 650); } };
   size();
   holder.classList.add('is3d');
   return { renderer };

@@ -722,7 +722,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     // Escena 3D: se carga cuando la sección está cerca. Si el navegador no puede, queda la ilustración.
     const room = $('.room', sec);
     new IntersectionObserver((es, ob) => { if (!es[0].isIntersecting) return; ob.disconnect();
-      import('./assets/room3d.js').then(m => { m.mountRoom(room); dispatchEvent(new CustomEvent('hogui:scene', { detail: last < 0 ? (reduce ? 1 : 0) : last })); }).catch(() => {});
+      import('./assets/room3d.js').then(m => { if (!m.canRun3D()) return; m.mountRoom(room); dispatchEvent(new CustomEvent('hogui:scene', { detail: last < 0 ? (reduce ? 1 : 0) : last })); }).catch(() => {});
     }, { rootMargin: '900px 0px' }).observe(room);
     if (reduce) return paint(1);
     let ticking = false;
