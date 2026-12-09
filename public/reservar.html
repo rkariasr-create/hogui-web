@@ -2,33 +2,105 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reservar limpieza · Hogui</title>
-<meta name="claude:search" content="Flujo de reserva de Hogui en pasos: detalles del servicio, inicio de sesión con código al correo, datos del hogar y confirmación con resumen y precio. Estilo minimalista tipo Uber.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F5F8FA">
 <link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
 <style>
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
-.progress{display:flex;gap:6px;margin-bottom:18px}
-.progress i{flex:1;height:4px;border-radius:4px;background:var(--line)}
-.progress i.on{background:var(--musgo)}
-.stepname{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:4px}
-.sum{position:sticky;top:88px;display:grid;gap:14px}
-.sum h3{font-size:1rem}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-bottom:110px}
+.book h1{font-size:clamp(1.7rem,3.4vw,2.3rem);letter-spacing:-.035em;margin-bottom:6px}
+.blk{background:#fff;border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);display:grid;gap:14px;scroll-margin-top:84px}
+.blk + .blk{margin-top:16px}
+.blk h2{font-size:1.15rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.blk h2 i{width:26px;height:26px;border-radius:50%;background:#E3F3F1;color:#005F5F;font-style:normal;font-size:.85rem;font-weight:750;display:grid;place-items:center;flex:none}
+.blk.ok h2 i{background:#007C7C;color:#fff}
+.blk.bad{box-shadow:var(--shadow),inset 0 0 0 2px #D9826B}
+/* Mapa */
+.mapbox{position:relative;border-radius:18px;overflow:hidden;height:340px;background:#E3EDEF;isolation:isolate}
+#map{position:absolute;inset:0}
+.leaflet-container{font:inherit}
+.leaflet-tile-pane{filter:saturate(.55) brightness(1.04)}
+.pin{position:absolute;left:50%;top:50%;z-index:500;pointer-events:none;transform:translate(-50%,-100%);transition:transform .18s}
+.mapbox.moving .pin{transform:translate(-50%,-112%)}
+.pin svg{display:block;filter:drop-shadow(0 6px 8px rgba(0,60,60,.35))}
+.pin-dot{position:absolute;left:50%;top:50%;z-index:499;width:10px;height:5px;border-radius:50%;background:rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none}
+.map-search{position:absolute;left:12px;right:12px;top:12px;z-index:600}
+.map-search input{width:100%;height:48px;border:0;border-radius:14px;padding:0 16px 0 44px;font:inherit;font-size:1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356636B' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 14px center/20px no-repeat;box-shadow:0 6px 20px rgba(0,40,40,.16)}
+.map-search input:focus{outline:3px solid #80D7CF}
+.sugs{list-style:none;margin:6px 0 0;padding:6px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,40,40,.18);max-height:240px;overflow:auto}
+.sugs button{all:unset;display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:.95rem}
+.sugs button:hover,.sugs button:focus-visible{background:var(--surface)}
+.sugs small{display:block;color:var(--muted)}
+.gps{position:absolute;right:12px;bottom:12px;z-index:600;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#005F5F;font:inherit;font-weight:650;box-shadow:0 6px 20px rgba(0,40,40,.18);cursor:pointer}
+.gps svg{width:18px;height:18px}
+.zoomhint{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:600;background:#0A0A0A;color:#fff;font-size:.85rem;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.where{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--surface)}
+.where b{display:block}
+.where small{color:var(--muted)}
+.where .st{margin-left:auto;flex:none}
+.zone-ok{background:#DCF5E6;color:#0B6B3A}
+.zone-no{background:#F1DAD5;color:#8A2E20}
+/* Días y horas */
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;min-width:68px;padding:10px 8px;border-radius:14px;border:0;background:var(--surface);font:inherit;text-align:center;cursor:pointer;line-height:1.2}
+.day b{display:block;font-size:1.15rem}
+.day span{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:capitalize}
+.day[aria-pressed=true]{background:#007C7C;color:#fff}.day[aria-pressed=true] span{color:#E3F3F1}
+.day:disabled{opacity:.45;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.time{height:44px;border-radius:12px;border:0;background:var(--surface);font:inherit;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer}
+.time[aria-pressed=true]{background:#007C7C;color:#fff}
+.time:focus-visible,.day:focus-visible,.plan:has(input:focus-visible){outline:3px solid #80D7CF;outline-offset:2px}
+/* Planes */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plan{position:relative;display:grid;gap:4px;padding:16px;border-radius:16px;background:var(--surface);cursor:pointer}
+.plan input{position:absolute;opacity:0}
+.plan b{font-size:1.05rem}
+.plan .pr{font-size:1.5rem;font-weight:750;letter-spacing:-.02em}
+.plan small{color:var(--muted);font-size:.85rem;line-height:1.35}
+.plan:has(input:checked){background:#fff;box-shadow:inset 0 0 0 2px #007C7C}
+details.more summary{cursor:pointer;font-weight:650;color:#005F5F;list-style:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"− "}
+details.more > div{display:grid;gap:12px;margin-top:12px}
+/* Datos */
+.me{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface)}
+.me .av{width:40px;height:40px;border-radius:50%;background:#007C7C;color:#fff;display:grid;place-items:center;font-weight:750}
+.me button{margin-left:auto}
+/* Resumen */
+.sum{position:sticky;top:84px;display:grid;gap:12px}
+.sum .row2{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
+.sum .row2 span:first-child{color:var(--muted)}
+.sum .row2 span:last-child{text-align:right;font-weight:600}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--line)}
-.total b{font-size:1.6rem;letter-spacing:-.02em}
-.nav-btns{display:flex;gap:10px;justify-content:space-between;margin-top:8px}
-.homes{display:grid;gap:8px}
-.homes label{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:var(--surface);cursor:pointer;font-weight:550}
-.homes input{accent-color:var(--musgo);width:18px;height:18px}
-.homes label:has(input:checked){background:#fff;box-shadow:inset 0 0 0 2px var(--musgo)}
-.tip{font-size:.88rem;background:var(--surface);border-radius:10px;padding:10px 12px}
-.done{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
-.done .ok{width:56px;height:56px;border-radius:50%;background:#D9F1EE;color:var(--ok);display:grid;place-items:center}
-@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+.total b{font-size:1.7rem;letter-spacing:-.02em}
+.bar{display:none}
+@media (max-width:920px){
+  .book{grid-template-columns:minmax(0,1fr)}
+  .sum{display:none}
+  .mapbox{height:52vh;min-height:300px}
+  .plans{grid-template-columns:minmax(0,1fr)}
+  .plan{grid-template-columns:1fr auto;align-items:center}
+  .plan .pr{grid-row:1/3;grid-column:2}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;gap:12px;align-items:center;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);box-shadow:0 -8px 24px rgba(0,40,40,.1)}
+  .bar .t{line-height:1.15}.bar .t small{display:block;color:var(--muted);font-size:.8rem}.bar .t b{font-size:1.3rem}
+  .bar .btn{flex:1}
+}
+/* Hoja del código */
+.sheet{position:fixed;inset:0;z-index:1000;display:grid;align-items:end;justify-items:center;background:rgba(5,30,30,.45)}
+.sheet[hidden]{display:none}
+.sheet-in{width:min(460px,100%);background:#fff;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .25s ease}
+@media (min-width:600px){.sheet{align-items:center}.sheet-in{border-radius:24px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.otp6{font-size:2rem;letter-spacing:.5em;text-align:center;font-weight:750;font-variant-numeric:tabular-nums;height:64px}
+.done{max-width:560px;margin:24px auto;text-align:center;display:grid;gap:14px;justify-items:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#DCF5E6;color:#0B6B3A;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.sheet-in{animation:none}.pin{transition:none}}
 </style>
 </head>
 <body>
@@ -37,182 +109,347 @@
   <div class="top-actions"><a class="text" href="cuenta.html" data-account>Iniciar sesión</a></div>
 </div></header>
 
-<main class="app-main"><div class="wrap">
-  <div class="layout">
-    <section class="panel" id="flow" aria-live="polite"></section>
-    <aside class="panel sum" id="sum"></aside>
+<main class="app-main"><div class="wrap" id="root">
+  <div class="book">
+    <div>
+      <h1>Reserva tu limpieza</h1>
+      <p class="muted" style="margin-bottom:18px">Toma menos de un minuto. Pagas después, por transferencia o Deuna.</p>
+
+      <section class="blk" id="b-where" aria-labelledby="h-where">
+        <h2 id="h-where"><i>1</i>¿Dónde es?</h2>
+        <div class="mapbox" id="mapbox">
+          <div id="map" aria-label="Mapa. Mueve el mapa para dejar el pin en la puerta de tu casa."></div>
+          <div class="pin-dot"></div>
+          <div class="pin"><svg width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 38 31 38 19A18 18 0 0 0 2 19c0 12 18 32 18 32z" fill="#007C7C"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg></div>
+          <div class="map-search">
+            <input id="q" type="search" placeholder="Busca tu calle o edificio" autocomplete="off" aria-label="Buscar dirección" aria-controls="sugs">
+            <ul class="sugs" id="sugs" hidden></ul>
+          </div>
+          <p class="zoomhint" id="zoomhint" hidden>Acerca el mapa hasta tu puerta</p>
+          <button class="gps" type="button" id="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Usar mi ubicación</button>
+        </div>
+        <div class="where" id="where"><div><b id="w-name">Mueve el mapa para ubicar tu casa</b><small id="w-sub">El pin debe quedar justo en tu puerta.</small></div><span class="badge st" id="w-st" hidden></span></div>
+        <div class="grid2">
+          <div class="field"><label for="addr">Calle principal, número y secundaria</label><input class="input" id="addr" autocomplete="street-address" placeholder="Ej.: Av. de los Shyris N35-12 y Suecia"></div>
+          <div class="field"><label for="ref">Piso, departamento o referencia</label><input class="input" id="ref" placeholder="Ej.: Edificio Alfa, piso 4, dpto. 402"></div>
+        </div>
+      </section>
+
+      <section class="blk" id="b-when" aria-labelledby="h-when">
+        <h2 id="h-when"><i>2</i>¿Cuándo llegamos?</h2>
+        <div class="days" id="days" role="group" aria-label="Día"></div>
+        <div class="times" id="times" role="group" aria-label="Hora de llegada"></div>
+        <p class="hint" id="when-hint"></p>
+      </section>
+
+      <section class="blk" id="b-plan" aria-labelledby="h-plan">
+        <h2 id="h-plan"><i>3</i>¿Cuánto tiempo?</h2>
+        <div class="plans" id="plans" role="radiogroup" aria-labelledby="h-plan"></div>
+        <details class="more" id="more"><summary>Indicaciones para la profesional (opcional)</summary>
+          <div>
+            <div class="checks" id="tasks"></div>
+            <p class="hint">Si el tiempo no alcanza para todo, empieza por lo que marques.</p>
+            <textarea class="input" id="notes" maxlength="400" placeholder="Ej.: hay un perro tranquilo; el portero tiene la llave."></textarea>
+          </div>
+        </details>
+      </section>
+
+      <section class="blk" id="b-me" aria-labelledby="h-me">
+        <h2 id="h-me"><i>4</i>Tus datos</h2>
+        <div id="me"></div>
+      </section>
+      <p class="error" id="err" hidden style="margin-top:14px"></p>
+    </div>
+
+    <aside class="panel sum" aria-label="Resumen">
+      <h3 style="font-size:1rem">Tu reserva</h3>
+      <div id="sum"></div>
+      <div class="total"><span class="muted small">Total, IVA incluido</span><b class="num" id="sum-total"></b></div>
+      <button class="btn btn-main btn-block" type="button" data-go>Reservar</button>
+      <p class="hint">Después pagas por transferencia o Deuna. Los productos de limpieza los pone el hogar.</p>
+    </aside>
   </div>
 </div></main>
+
+<div class="bar"><div class="t"><small id="bar-sub">Total</small><b class="num" id="bar-total"></b></div><button class="btn btn-main" type="button" data-go>Reservar</button></div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
+  <form class="sheet-in" id="codeform" novalidate>
+    <h2 id="sh-t" style="font-size:1.4rem">Escribe el código</h2>
+    <p class="muted">Te enviamos un código de 6 dígitos a <b id="sh-mail"></b>. Revisa también la carpeta de spam o promociones.</p>
+    <input class="input otp6" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="Código de 6 dígitos">
+    <p class="error" id="code-err" hidden></p>
+    <button class="btn btn-main btn-block" type="submit" id="code-go">Confirmar reserva</button>
+    <div class="row" style="justify-content:space-between;gap:8px"><button class="btn btn-ghost btn-sm" type="button" id="resend" disabled>Reenviar código</button><button class="btn btn-ghost btn-sm" type="button" id="sh-close">Cambiar correo</button></div>
+  </form>
+</div>
 
 <script src="assets/config.js"></script>
 <script src="assets/vendor/supabase.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
 <script>
 {
-  const { C, sb, $, $$, esc, money, fmtDate, todayISO, sectorName, toast } = H;
-  const KEY = 'hogui_reserva';
+  const { C, sb, $, $$, esc, money, fmtDate, toast } = H;
+  const KEY = 'hogui_reserva2';
   const q = new URLSearchParams(location.search);
   let st = {};
   try { st = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
-  const fromQ = { sector: q.get('s'), fecha: q.get('d'), hora: q.get('t'), plan: q.get('p') };
-  for (const k in fromQ) if (fromQ[k]) st[k] = fromQ[k];
-  if (!C.PLANES[st.plan]) delete st.plan;
-  st = { sector: '', fecha: todayISO(1), hora: '09:00', plan: 'h4', vivienda: '', tareas: [], notas: '', ...st };
-  if (!st.fecha || st.fecha < todayISO(1)) st.fecha = todayISO(1);
-  let step = st.step || 1;
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...st, step })); } catch (e) {} };
-  const STEPS = ['Detalles', 'Tu cuenta', 'Tus datos', 'Confirmar'];
+  if (C.PLANES[q.get('p')]) st.plan = q.get('p');
+  if (q.get('d')) st.fecha = q.get('d');
+  if (q.get('t')) st.hora = q.get('t');
+  st = { plan: 'h4', tareas: [], notas: '', addr: '', ref: '', lat: null, lng: null, zoom: 0, ...st };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  let session = null, prof = null, okTerms = false;
 
+  /* ---------- Cuándo ---------- */
+  function fixWhen() {
+    const s = H.slots(st.fecha, st.plan);
+    if (!st.fecha || !s.length) { const f = H.firstSlot(st.plan); st.fecha = f.date; }
+    const s2 = H.slots(st.fecha, st.plan);
+    if (!s2.includes(st.hora)) st.hora = s2.includes('09:00') && st.fecha !== H.nowEC().date ? '09:00' : s2[0];
+  }
+  function renderWhen() {
+    fixWhen();
+    $('#days').innerHTML = H.days(14).map(d => {
+      const n = H.slots(d.iso, st.plan).length;
+      return `<button type="button" class="day" data-d="${d.iso}" aria-pressed="${d.iso === st.fecha}" ${n ? '' : 'disabled'} aria-label="${esc(d.label)} ${d.num} ${esc(d.mon)}${n ? '' : ', sin horarios'}"><span>${esc(d.label)}</span><b>${d.num}</b><span>${esc(d.mon)}</span></button>`;
+    }).join('');
+    $('#times').innerHTML = H.slots(st.fecha, st.plan).map(t => `<button type="button" class="time" data-t="${t}" aria-pressed="${t === st.hora}">${H.fmtHour(t)}</button>`).join('');
+    const today = st.fecha === H.nowEC().date;
+    $('#when-hint').textContent = (today ? 'Para hoy, mínimo con 1 hora de anticipación. ' : '') + (st.plan === 'mensual' ? 'Las otras 3 visitas serán el mismo día y hora, cada semana.' : st.plan === 'h8' ? 'La jornada de 8 horas empieza hasta las 9:00.' : 'Es la hora de llegada de la profesional.');
+    const sel = $('.day[aria-pressed=true]'); if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    mark(); summary();
+  }
+  $('#days').addEventListener('click', e => { const b = e.target.closest('.day'); if (!b || b.disabled) return; st.fecha = b.dataset.d; save(); renderWhen(); });
+  $('#times').addEventListener('click', e => { const b = e.target.closest('.time'); if (!b) return; st.hora = b.dataset.t; save(); $$('.time').forEach(x => x.setAttribute('aria-pressed', x === b)); mark(); summary(); });
+
+  /* ---------- Plan ---------- */
+  $('#plans').innerHTML = Object.entries(C.PLANES).map(([k, p]) => `<label class="plan"><input type="radio" name="plan" value="${k}" ${k === st.plan ? 'checked' : ''}><b>${esc(p.nombre)}</b><span class="pr num">${money(p.precio)}</span><small>${esc(p.detalle)}</small></label>`).join('');
+  $('#plans').addEventListener('change', e => { st.plan = e.target.value; save(); renderWhen(); });
+  $('#tasks').innerHTML = C.TAREAS.map(t => `<label class="chip"><input type="checkbox" value="${esc(t)}" ${st.tareas.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('');
+  $('#notes').value = st.notas;
+  if (st.tareas.length || st.notas) $('#more').open = true;
+  $('#more').addEventListener('change', () => { st.tareas = $$('#tasks input:checked').map(i => i.value); save(); });
+  $('#notes').addEventListener('input', e => { st.notas = e.target.value; save(); });
+
+  /* ---------- Dónde: mapa ---------- */
+  const start = st.lat ? [st.lat, st.lng] : C.MAPA_INICIO;
+  const map = L.map('map', { zoomControl: false, attributionControl: true }).setView(start, st.lat ? Math.max(st.zoom || 17, 16) : 14);
+  L.control.zoom({ position: 'bottomleft' }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  L.polygon(C.ZONA, { color: '#007C7C', weight: 1.5, dashArray: '6 6', fillColor: '#80D7CF', fillOpacity: .08, interactive: false }).addTo(map);
+  const box = $('#mapbox');
+  let touched = !!st.lat, revT, lastRev = '';
+  map.on('movestart', () => box.classList.add('moving'));
+  map.on('moveend', () => {
+    box.classList.remove('moving');
+    const c = map.getCenter(); st.lat = +c.lat.toFixed(6); st.lng = +c.lng.toFixed(6); st.zoom = map.getZoom(); save();
+    whereStatus();
+    clearTimeout(revT); revT = setTimeout(reverse, 450);
+  });
+  map.on('dragstart zoomstart', () => { touched = true; });
+
+  function whereStatus() {
+    const z = map.getZoom(), sec = H.sectorAt(st.lat, st.lng), badge = $('#w-st');
+    $('#zoomhint').hidden = !touched || z >= 16;
+    badge.hidden = !touched;
+    if (sec) { badge.className = 'badge st zone-ok'; badge.textContent = 'Zona piloto'; }
+    else { badge.className = 'badge st zone-no'; badge.textContent = 'Fuera de zona'; }
+    if (touched && !sec) { $('#w-sub').innerHTML = `Aún no llegamos aquí. <a class="link" href="${H.wa('Hola, Hogui. Quiero que lleguen a mi sector.')}" target="_blank" rel="noopener">Avísame cuando lleguen</a>`; }
+    mark(); summary();
+  }
+  async function reverse() {
+    const k = st.lat + ',' + st.lng; if (k === lastRev || !touched) return; lastRev = k;
+    try {
+      const r = await fetch(`https://photon.komoot.io/reverse?lat=${st.lat}&lon=${st.lng}&lang=default&limit=1`);
+      const f = (await r.json()).features?.[0]?.properties;
+      if (!f) return;
+      const street = [f.street || f.name, f.housenumber].filter(Boolean).join(' ');
+      const sub = [f.district || f.locality, f.city].filter(Boolean).join(', ');
+      $('#w-name').textContent = street || f.name || 'Ubicación seleccionada';
+      if (H.sectorAt(st.lat, st.lng)) $('#w-sub').textContent = sub || 'Revisa que el pin esté en tu puerta.';
+      if (!$('#addr').value.trim() && street) { $('#addr').value = street; st.addr = street; save(); mark(); }
+    } catch (e) {}
+  }
+  // Búsqueda
+  let sT, sCtl;
+  $('#q').addEventListener('input', e => {
+    clearTimeout(sT); const v = e.target.value.trim();
+    if (v.length < 3) { $('#sugs').hidden = true; return; }
+    sT = setTimeout(async () => {
+      try {
+        sCtl?.abort(); sCtl = new AbortController();
+        const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(v + ' Quito')}&lat=-0.188&lon=-78.477&limit=6&bbox=-78.56,-0.30,-78.38,-0.05`, { signal: sCtl.signal });
+        const fs = (await r.json()).features || [];
+        $('#sugs').innerHTML = fs.length ? fs.map((f, i) => { const p = f.properties; const t = [p.name || p.street, p.housenumber].filter(Boolean).join(' '); const s = [p.street && p.name ? p.street : '', p.district, p.city].filter(Boolean).join(', '); return `<li><button type="button" data-i="${i}">${esc(t)}<small>${esc(s)}</small></button></li>`; }).join('') : '<li class="hint" style="padding:10px 12px">Sin resultados. Mueve el mapa o usa tu ubicación.</li>';
+        $('#sugs').hidden = false;
+        $$('#sugs button').forEach(b => b.onclick = () => { const f = fs[+b.dataset.i]; const [lng, lat] = f.geometry.coordinates; touched = true; map.setView([lat, lng], 18); $('#sugs').hidden = true; $('#q').value = ''; $('#w-sub').textContent = 'Ajusta el pin justo en tu puerta.'; });
+      } catch (e) {}
+    }, 350);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.map-search')) $('#sugs').hidden = true; });
+  // GPS
+  $('#gps').onclick = () => {
+    if (!navigator.geolocation) return toast('Tu navegador no comparte la ubicación. Busca tu calle o mueve el mapa.');
+    const b = $('#gps'); b.disabled = true; b.lastChild.textContent = 'Buscando…';
+    navigator.geolocation.getCurrentPosition(p => {
+      b.disabled = false; b.lastChild.textContent = 'Usar mi ubicación';
+      touched = true; map.setView([p.coords.latitude, p.coords.longitude], 18); $('#w-name').textContent = 'Tu ubicación actual';
+      const acc = Math.round(p.coords.accuracy);
+      $('#w-sub').textContent = acc > 40 ? `Tu ubicación tiene un margen de ${acc} m. Mueve el mapa para dejar el pin en tu puerta.` : 'Revisa que el pin esté en tu puerta.';
+    }, () => { b.disabled = false; b.lastChild.textContent = 'Usar mi ubicación'; toast('No pudimos obtener tu ubicación. Busca tu calle o mueve el mapa.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  };
+  $('#addr').value = st.addr; $('#ref').value = st.ref;
+  $('#addr').addEventListener('input', e => { st.addr = e.target.value; save(); mark(); summary(); });
+  $('#ref').addEventListener('input', e => { st.ref = e.target.value; save(); });
+
+  /* ---------- Tus datos ---------- */
+  function renderMe(edit) {
+    const full = prof && prof.full_name && prof.phone;
+    if (session && full && !edit) {
+      $('#me').innerHTML = `<div class="me"><span class="av">${esc(prof.full_name.trim()[0].toUpperCase())}</span><div><b>${esc(prof.full_name)}</b><div class="hint">${esc(prof.phone)} · ${esc(session.user.email)}</div></div><button class="btn btn-ghost btn-sm" type="button" id="me-edit">Cambiar</button></div>${okTerms ? '' : H.agreeBox('hogar')}`;
+      $('#me-edit').onclick = () => renderMe(true);
+    } else {
+      $('#me').innerHTML = `<div class="grid2">
+          <div class="field"><label for="d-name">Nombre y apellido</label><input class="input" id="d-name" autocomplete="name" value="${esc(prof?.full_name || st.name || '')}"></div>
+          <div class="field"><label for="d-phone">Celular (WhatsApp)</label><input class="input" id="d-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXX" value="${esc(prof?.phone || st.phone || '')}"></div>
+        </div>
+        ${session ? '' : `<div class="field" style="margin-top:12px"><label for="d-mail">Correo</label><input class="input" id="d-mail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(st.mail || '')}"><span class="hint">Te enviaremos un código para confirmar. Sin contraseñas.</span></div>`}
+        <div style="margin-top:12px">${okTerms ? '' : H.agreeBox('hogar')}</div>`;
+      $$('#me input:not([type=checkbox])').forEach(i => i.addEventListener('input', () => { st.name = $('#d-name').value; st.phone = $('#d-phone').value; if ($('#d-mail')) st.mail = $('#d-mail').value; save(); mark(); }));
+    }
+    mark();
+  }
+  $('#me').addEventListener('change', mark);
+
+  /* ---------- Validación y resumen ---------- */
+  const phoneOk = v => /^(\+?593|0)9\d{8}$/.test(String(v || '').replace(/[^\d+]/g, ''));
+  const mailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
+  function problems() {
+    const out = [];
+    if (!touched || !st.lat) out.push(['b-where', 'Ubica tu casa en el mapa.']);
+    else if (map.getZoom() < 16) out.push(['b-where', 'Acerca el mapa y deja el pin justo en tu puerta.']);
+    else if (!H.sectorAt(st.lat, st.lng)) out.push(['b-where', 'Esa ubicación está fuera de la zona piloto.']);
+    else if ((st.addr || '').trim().length < 4) out.push(['b-where', 'Escribe la calle y el número.']);
+    if (!H.slots(st.fecha, st.plan).includes(st.hora)) out.push(['b-when', 'Elige un día y una hora.']);
+    const name = $('#d-name') ? $('#d-name').value.trim() : prof?.full_name;
+    const phone = $('#d-phone') ? $('#d-phone').value : prof?.phone;
+    if (!name || name.length < 3) out.push(['b-me', 'Escribe tu nombre y apellido.']);
+    else if (!phoneOk(phone)) out.push(['b-me', 'Escribe un celular de Ecuador, por ejemplo 0991234567.']);
+    else if (!session && !mailOk($('#d-mail')?.value)) out.push(['b-me', 'Escribe tu correo.']);
+    else if (!okTerms && !$('#agree')?.checked) out.push(['b-me', 'Acepta los términos y condiciones.']);
+    return out;
+  }
+  function mark() {
+    const p = problems(), bad = new Set(p.map(x => x[0]));
+    ['b-where', 'b-when', 'b-plan', 'b-me'].forEach(id => $('#' + id).classList.toggle('ok', !bad.has(id)));
+    $$('.blk.bad').forEach(b => { if (!bad.has(b.id)) b.classList.remove('bad'); });
+  }
   function summary() {
-    const p = C.PLANES[st.plan] || C.PLANES.h4;
-    $('#sum').innerHTML = `
-      <h3>Tu reserva</h3>
-      <dl class="kv">
-        <dt>Sector</dt><dd>${esc(st.sector ? sectorName(st.sector) : 'Por elegir')}</dd>
-        <dt>Día</dt><dd>${esc(st.fecha ? fmtDate(st.fecha) : '')}</dd>
-        <dt>Hora</dt><dd>${esc(st.hora)}</dd>
-        <dt>Servicio</dt><dd>${esc(p.nombre)}</dd>
-        ${st.plan === 'mensual' ? '<dt>Visitas</dt><dd>4, una por semana</dd>' : ''}
-      </dl>
-      <div class="total"><span class="muted small">Total, IVA incluido</span><b class="num">${money(p.precio)}</b></div>
-      <p class="hint">Pagas por transferencia o Deuna después de confirmar. Los productos de limpieza los pone el hogar.</p>`;
-  }
-
-  function head(n, title, sub) {
-    return `<div class="progress">${STEPS.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
-      <p class="stepname">Paso ${n} de ${STEPS.length} · ${STEPS[n - 1]}</p>
-      <h1 style="font-size:clamp(1.6rem,3.2vw,2.1rem);margin-bottom:${sub ? '6px' : '18px'}">${title}</h1>${sub ? `<p class="muted" style="margin-bottom:20px">${sub}</p>` : ''}`;
-  }
-
-  function step1() {
-    const el = $('#flow');
-    const times = st.plan === 'h8' ? C.HORAS_INICIO.slice(0, 2) : C.HORAS_INICIO;
-    if (!times.includes(st.hora)) st.hora = times[0];
-    el.innerHTML = head(1, 'Cuéntanos sobre la limpieza') + `
-      <form class="stack" id="f1" novalidate>
-        <div class="field"><label for="r-sector">Sector</label>
-          <select class="input" id="r-sector" required><option value="">Elige tu sector</option>${C.SECTORES.map(s => `<option value="${s.id}" ${s.id === st.sector ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></div>
-        <div class="grid2">
-          <div class="field"><label for="r-date">Día</label><input class="input" id="r-date" type="date" min="${todayISO(1)}" value="${esc(st.fecha)}" required></div>
-          <div class="field"><label for="r-time">Hora de llegada</label><select class="input" id="r-time">${times.map(h => `<option ${h === st.hora ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
-        </div>
-        <div class="field"><span class="label" id="pl">Duración</span>
-          <div class="seg" role="radiogroup" aria-labelledby="pl">${Object.entries(C.PLANES).map(([k, p]) => `<input type="radio" name="plan" id="pp-${k}" value="${k}" ${k === st.plan ? 'checked' : ''}><label for="pp-${k}">${esc(p.nombre)}</label>`).join('')}</div>
-          <p class="hint" id="plan-detail">${esc(C.PLANES[st.plan].detalle)}</p></div>
-        <div class="field"><span class="label">Tipo de vivienda</span>
-          <div class="homes">${C.VIVIENDAS.map(v => `<label><input type="radio" name="viv" value="${v.id}" ${v.id === st.vivienda ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}</div>
-          <p class="tip" id="sug" hidden></p></div>
-        <div class="field"><span class="label">¿Qué es lo más importante para ti?</span>
-          <div class="checks">${C.TAREAS.map(t => `<label class="chip"><input type="checkbox" value="${esc(t)}" ${st.tareas.includes(t) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
-          <p class="hint">Si el tiempo no alcanza para todo, la profesional empieza por lo que marques.</p></div>
-        <div class="field"><label for="r-notes">Notas para la profesional (opcional)</label><textarea class="input" id="r-notes" maxlength="400" placeholder="Por ejemplo: hay un perro tranquilo, el portero tiene la llave.">${esc(st.notas)}</textarea></div>
-        <p class="error" hidden></p>
-        <div class="nav-btns"><a class="btn btn-ghost" href="index.html">Volver</a><button class="btn btn-dark" type="submit">Continuar</button></div>
-      </form>`;
-    const f = $('#f1');
-    const sync = () => {
-      st.sector = $('#r-sector').value; st.fecha = $('#r-date').value; st.hora = $('#r-time').value;
-      st.plan = f.querySelector('input[name=plan]:checked').value;
-      st.vivienda = (f.querySelector('input[name=viv]:checked') || {}).value || '';
-      st.tareas = $$('.chip input:checked', f).map(i => i.value); st.notas = $('#r-notes').value;
-      const v = C.VIVIENDAS.find(x => x.id === st.vivienda);
-      const sug = $('#sug');
-      if (v && v.sugerido !== st.plan && st.plan !== 'mensual') { sug.hidden = false; sug.textContent = `Para ${v.nombre.toLowerCase()} recomendamos ${C.PLANES[v.sugerido].nombre}.`; } else sug.hidden = true;
-      save(); summary();
-    };
-    f.addEventListener('change', e => { if (e.target.name === 'plan') { sync(); step1(); return; } sync(); });
-    f.addEventListener('submit', async e => {
-      e.preventDefault(); sync();
-      const err = $('.error', f);
-      if (!st.sector) { err.textContent = 'Elige tu sector.'; err.hidden = false; return; }
-      if (!st.fecha || st.fecha < todayISO(1)) { err.textContent = 'Elige un día a partir de mañana.'; err.hidden = false; return; }
-      if (!st.vivienda) { err.textContent = 'Elige el tipo de vivienda.'; err.hidden = false; return; }
-      go((await H.session()) ? 3 : 2);
-    });
-    sync();
-  }
-
-  function step2() {
-    const el = $('#flow');
-    el.innerHTML = head(2, 'Ingresa para confirmar', 'Con tu cuenta ves el estado de la reserva y el perfil de tu profesional.') + '<div id="login"></div><div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button></div>';
-    H.mountLogin($('#login'), { title: 'Tu correo', note: 'Te enviaremos un código de 6 dígitos. No necesitas contraseña.', onDone: () => go(3) });
-    $('#back').onclick = () => go(1);
-  }
-
-  async function step3() {
-    const el = $('#flow');
-    const p = (await H.profile()) || {};
-    const okTerms = await H.hasTerms('hogar');
-    el.innerHTML = head(3, '¿A dónde vamos?', 'Guardamos estos datos para tus próximas reservas.') + `
-      <form class="stack" id="f3" novalidate>
-        <div class="grid2">
-          <div class="field"><label for="d-name">Nombre y apellido</label><input class="input" id="d-name" autocomplete="name" required value="${esc(p.full_name || '')}"></div>
-          <div class="field"><label for="d-phone">Celular (WhatsApp)</label><input class="input" id="d-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXX" required value="${esc(p.phone || '')}"></div>
-        </div>
-        <div class="field"><label for="d-addr">Dirección</label><input class="input" id="d-addr" autocomplete="street-address" placeholder="Calle principal, número y calle secundaria" required value="${esc(p.address || '')}"></div>
-        <div class="field"><label for="d-ref">Referencia y departamento</label><input class="input" id="d-ref" placeholder="Edificio, piso, departamento, color de la casa" value="${esc(p.address_ref || '')}"></div>
-        ${okTerms ? '' : H.agreeBox('hogar')}
-        <p class="error" hidden></p>
-        <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-dark" type="submit">Continuar</button></div>
-      </form>`;
-    $('#back').onclick = () => go(1);
-    $('#f3').addEventListener('submit', async e => {
-      e.preventDefault();
-      const d = { full_name: $('#d-name').value.trim(), phone: $('#d-phone').value.replace(/[^\d+]/g, ''), address: $('#d-addr').value.trim(), address_ref: $('#d-ref').value.trim() };
-      const err = $('.error', e.target);
-      if (d.full_name.length < 3) { err.textContent = 'Escribe tu nombre y apellido.'; err.hidden = false; return; }
-      if (!/^(\+?593|0)9\d{8}$/.test(d.phone)) { err.textContent = 'Escribe un celular de Ecuador, por ejemplo 0991234567.'; err.hidden = false; return; }
-      if (d.address.length < 6) { err.textContent = 'Escribe la dirección completa.'; err.hidden = false; return; }
-      if (!okTerms && !$('#agree').checked) { err.textContent = 'Para reservar, acepta los términos y condiciones.'; err.hidden = false; return; }
-      const b = $('button[type=submit]', e.target); b.disabled = true;
-      if (!okTerms) { const { error: te } = await H.acceptTerms('hogar'); if (te) { b.disabled = false; err.textContent = 'No pudimos registrar tu aceptación. Recarga la página.'; err.hidden = false; return; } }
-      const s = await H.session();
-      const { error } = await sb.from('profiles').update(d).eq('id', s.user.id);
-      b.disabled = false;
-      if (error) { err.textContent = 'No pudimos guardar tus datos. Inténtalo otra vez.'; err.hidden = false; return; }
-      go(4);
-    });
-  }
-
-  function step4() {
-    const el = $('#flow');
     const p = C.PLANES[st.plan];
-    el.innerHTML = head(4, 'Revisa y confirma') + `
-      <div class="stack">
-        <dl class="kv">
-          <dt>Sector</dt><dd>${esc(sectorName(st.sector))}</dd>
-          <dt>${st.plan === 'mensual' ? 'Primera visita' : 'Día'}</dt><dd>${esc(fmtDate(st.fecha))}, ${esc(st.hora)}</dd>
-          <dt>Servicio</dt><dd>${esc(p.nombre)}</dd>
-          <dt>Vivienda</dt><dd>${esc((C.VIVIENDAS.find(v => v.id === st.vivienda) || {}).nombre || '')}</dd>
-          ${st.tareas.length ? `<dt>Prioridades</dt><dd>${esc(st.tareas.join(', '))}</dd>` : ''}
-        </dl>
-        <div class="divider"></div>
-        <label class="row" style="align-items:flex-start;gap:10px;font-size:.94rem"><input type="checkbox" id="terms" style="width:18px;height:18px;accent-color:#007C7C;margin-top:3px"> <span>Acepto los <a class="link" href="terminos.html" target="_blank">términos</a> y la <a class="link" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
-        <p class="error" hidden></p>
-        <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-main" type="button" id="confirm">Confirmar reserva · ${money(p.precio)}</button></div>
-      </div>`;
-    $('#back').onclick = () => go(3);
-    $('#confirm').onclick = async () => {
-      const err = $('.error', el);
-      if (!$('#terms').checked) { err.textContent = 'Acepta los términos para continuar.'; err.hidden = false; return; }
-      const b = $('#confirm'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
-      const { data, error } = await sb.rpc('create_booking', { p_sector: st.sector, p_date: st.fecha, p_time: st.hora, p_plan: st.plan, p_home: st.vivienda, p_tasks: st.tareas, p_notes: st.notas });
-      if (error) { err.textContent = error.message.includes('Hogui:') ? error.message.split('Hogui:')[1].trim() : 'No pudimos crear la reserva. Inténtalo otra vez.'; err.hidden = false; b.disabled = false; b.textContent = 'Confirmar reserva'; return; }
+    const sec = st.lat && H.sectorAt(st.lat, st.lng);
+    $('#sum').innerHTML = `<div class="row2"><span>Lugar</span><span>${esc((st.addr || '').trim() || (sec ? 'Pin en el mapa' : 'Por ubicar'))}</span></div>
+      <div class="row2"><span>${st.plan === 'mensual' ? 'Primera visita' : 'Llegada'}</span><span>${st.fecha ? esc(st.fecha === H.nowEC().date ? 'Hoy' : fmtDate(st.fecha)) : ''}${st.hora ? ', ' + esc(H.fmtHour(st.hora)) : ''}</span></div>
+      <div class="row2"><span>Servicio</span><span>${esc(p.nombre)}</span></div>`;
+    $('#sum-total').textContent = money(p.precio); $('#bar-total').textContent = money(p.precio);
+    $('#bar-sub').textContent = `${p.nombre} · ${st.hora ? (st.fecha === H.nowEC().date ? 'hoy ' : '') + H.fmtHour(st.hora) : ''}`;
+    $$('[data-go]').forEach(b => b.textContent = `Reservar · ${money(p.precio)}`);
+  }
+
+  /* ---------- Reservar ---------- */
+  let mail = '', busy = false, resendT;
+  function setBusy(v) { busy = v; $$('[data-go]').forEach(b => { b.disabled = v; if (v) b.innerHTML = '<span class="spinner"></span>'; }); if (!v) summary(); }
+  function fail(msg, id) { const e = $('#err'); e.textContent = msg; e.hidden = false; if (id) { const b = $('#' + id); b.classList.add('bad'); b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  async function go() {
+    if (busy) return;
+    $('#err').hidden = true;
+    const p = problems();
+    if (p.length) return fail(p[0][1], p[0][0]);
+    if (!session) {
+      mail = $('#d-mail').value.trim().toLowerCase();
+      setBusy(true);
+      try { await H.sendCode(mail); openSheet(); }
+      catch (err) { fail(/rate|seconds/i.test(err.message) ? 'Ya enviamos un código hace poco. Espera un minuto y vuelve a intentarlo.' : 'No pudimos enviar el código. Revisa tu correo e inténtalo otra vez.', 'b-me'); }
+      setBusy(false); return;
+    }
+    await finish();
+  }
+  $$('[data-go]').forEach(b => b.addEventListener('click', go));
+
+  function openSheet() {
+    $('#sh-mail').textContent = mail; $('#code').value = ''; $('#code-err').hidden = true; $('#sheet').hidden = false;
+    setTimeout(() => $('#code').focus(), 60);
+    let s = 30; const r = $('#resend'); r.disabled = true; clearInterval(resendT);
+    resendT = setInterval(() => { s--; r.textContent = s > 0 ? `Reenviar en ${s} s` : 'Reenviar código'; if (s <= 0) { r.disabled = false; clearInterval(resendT); } }, 1000);
+  }
+  $('#sh-close').onclick = () => { $('#sheet').hidden = true; $('#d-mail')?.focus(); };
+  $('#resend').onclick = async () => { try { await H.sendCode(mail); toast('Te enviamos un código nuevo.'); openSheet(); } catch (e) { toast('Espera un minuto antes de pedir otro código.'); } };
+  $('#sheet').addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheet').hidden = true; });
+  $('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); if (e.target.value.length === 6) $('#codeform').requestSubmit(); });
+  $('#codeform').addEventListener('submit', async e => {
+    e.preventDefault(); const code = $('#code').value; const ce = $('#code-err');
+    if (code.length < 6) { ce.textContent = 'Escribe los 6 dígitos del código.'; ce.hidden = false; return; }
+    const b = $('#code-go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+    try {
+      session = await H.verifyCode(mail, code);
+      prof = await H.profile(); okTerms = await H.hasTerms('hogar');
+      $('#sheet').hidden = true;
+      await finish(true);
+    } catch (err) { ce.textContent = 'El código no es correcto o ya venció. Revisa el último correo o pide uno nuevo.'; ce.hidden = false; }
+    b.disabled = false; b.textContent = 'Confirmar reserva';
+  });
+
+  async function finish(afterCode) {
+    setBusy(true);
+    try {
+      const name = ($('#d-name') ? $('#d-name').value : prof?.full_name || '').trim();
+      const phone = String($('#d-phone') ? $('#d-phone').value : prof?.phone || '').replace(/[^\d+]/g, '');
+      if (!prof || prof.full_name !== name || prof.phone !== phone) {
+        const { error } = await sb.from('profiles').update({ full_name: name, phone }).eq('id', session.user.id);
+        if (error) throw new Error('Hogui: no pudimos guardar tus datos. Inténtalo otra vez.');
+      }
+      if (!okTerms) {
+        if (afterCode || $('#agree')?.checked) { const { error } = await H.acceptTerms('hogar'); if (error) throw new Error('Hogui: no pudimos registrar tu aceptación. Recarga la página.'); okTerms = true; }
+      }
+      const { data, error } = await sb.rpc('create_booking', { p_lat: st.lat, p_lng: st.lng, p_address: st.addr.trim(), p_ref: (st.ref || '').trim(), p_date: st.fecha, p_time: st.hora, p_plan: st.plan, p_tasks: st.tareas, p_notes: st.notas });
+      if (error) throw error;
       sb.functions.invoke('notify', { body: { type: 'new_booking', code: data } }).catch(() => {});
       sessionStorage.removeItem(KEY);
-      el.innerHTML = `<div class="done"><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
-        <h1 style="font-size:1.8rem">Reserva creada</h1><p class="muted">Código <b>${esc(data)}</b>. Para confirmarla, paga por transferencia o Deuna y sube el comprobante.</p>
-        <a class="btn btn-main" href="cuenta.html#${esc(data)}">Ver cómo pagar</a></div>`;
-    };
+      done(data);
+    } catch (err) {
+      setBusy(false);
+      const m = String(err.message || '');
+      fail(m.includes('Hogui:') ? m.split('Hogui:')[1].trim() : 'No pudimos crear la reserva. Inténtalo otra vez.', m.includes('hora') ? 'b-when' : m.includes('ubicación') || m.includes('calle') ? 'b-where' : null);
+      if (m.includes('hora')) renderWhen();
+    }
+  }
+  function done(code) {
+    const p = C.PLANES[st.plan], today = st.fecha === H.nowEC().date;
+    $('.bar').remove();
+    $('#root').innerHTML = `<div class="done panel"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+      <h1 style="font-size:1.9rem">¡Listo! Tu reserva está creada</h1>
+      <p class="muted">${esc(today ? 'Hoy' : fmtDate(st.fecha))}, ${esc(H.fmtHour(st.hora))} · ${esc(p.nombre)} · Código <b>${esc(code)}</b></p>
+      <p>Para confirmarla, paga <b>${money(p.precio)}</b> por transferencia o Deuna y sube el comprobante.${today ? ' Como es para hoy, hazlo ahora y la confirmamos en minutos.' : ''}</p>
+      <a class="btn btn-main" href="cuenta.html#${esc(code)}">Pagar y confirmar</a></div>`;
+    scrollTo({ top: 0 });
   }
 
-  function go(n) { step = n; save(); summary(); [null, step1, step2, step3, step4][n](); scrollTo({ top: 0, behavior: 'smooth' }); }
+  /* ---------- Inicio ---------- */
   (async () => {
-    if (!sb) { $('#flow').innerHTML = '<div class="notice">Estamos terminando de conectar las reservas en línea. Mientras tanto, reserva por <a class="link" href="' + H.wa('Hola, Hogui. Quiero reservar una limpieza.') + '">WhatsApp</a>.</div>'; summary(); return; }
-    const s = await H.session();
-    if (step >= 3 && !s) step = 2;
-    if (step === 2 && s) step = 3;
-    go(step);
+    renderWhen(); summary();
+    if (!sb) { $('#me').innerHTML = `<div class="notice">Las reservas en línea no están disponibles en este momento. Reserva por <a class="link" href="${H.wa('Hola, Hogui. Quiero reservar una limpieza.')}">WhatsApp</a>.</div>`; return; }
+    session = await H.session();
+    if (session) {
+      prof = await H.profile(); okTerms = await H.hasTerms('hogar');
+      if (prof?.lat && !st.lat) { st.lat = prof.lat; st.lng = prof.lng; touched = true; map.setView([prof.lat, prof.lng], 18); }
+      if (prof?.address && !st.addr) { st.addr = prof.address; st.ref = prof.address_ref || ''; $('#addr').value = st.addr; $('#ref').value = st.ref; }
+    }
+    renderMe(false);
+    whereStatus(); if (touched) reverse();
+    // Si pasa el tiempo con la página abierta, los horarios se actualizan.
+    setInterval(() => { const before = $('#times').innerHTML; renderWhen(); if (before !== $('#times').innerHTML && !H.slots(st.fecha, st.plan).includes(st.hora)) toast('Actualizamos los horarios disponibles.'); }, 60000);
   })();
 }
 </script>

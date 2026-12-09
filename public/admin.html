@@ -88,7 +88,7 @@ td .row{gap:6px}
       <button class="btn btn-soft btn-sm" id="csv">Descargar CSV</button></div>
       <div class="panel scroll">${rows.length ? `<table class="tbl stack-tbl"><thead><tr><th>Fecha</th><th>Hogar</th><th>Servicio</th><th>Estado</th><th>Profesional</th><th>Acciones</th></tr></thead><tbody>${rows.map(b => `<tr>
         <td data-l="Fecha"><b>${esc(fmtShort(b.service_date))}</b> ${esc(fmtTime(b.start_time))}<div class="hint">${esc(b.code)}</div></td>
-        <td data-l="Hogar">${esc(b.client_name)}<div class="hint">${esc(b.client_phone)} · ${esc(sectorName(b.sector))}</div><div class="hint">${esc(b.address)}${b.address_ref ? ', ' + esc(b.address_ref) : ''}</div>${b.help_requested_at && ['asignada', 'en_camino', 'en_curso'].includes(b.status) ? '<div class="help">Pidió ayuda</div>' : ''}</td>
+        <td data-l="Hogar">${esc(b.client_name)}<div class="hint">${esc(b.client_phone)} · ${esc(sectorName(b.sector))}</div><div class="hint">${esc(b.address)}${b.address_ref ? ', ' + esc(b.address_ref) : ''}${b.lat ? ` · <a class="link" href="${H.mapsLink(b.lat, b.lng)}" target="_blank" rel="noopener">Ver en mapa</a>` : ''}</div>${b.help_requested_at && ['asignada', 'en_camino', 'en_curso'].includes(b.status) ? '<div class="help">Pidió ayuda</div>' : ''}</td>
         <td data-l="Servicio">${esc(C.PLANES[b.plan].nombre)}${b.plan === 'mensual' ? ` · visita ${b.visit_no}` : ''}<div class="hint num">${money(b.price)}</div>${b.priorities?.length ? `<div class="hint">${esc(b.priorities.join(', '))}</div>` : ''}${b.notes ? `<div class="hint">“${esc(b.notes)}”</div>` : ''}</td>
         <td data-l="Estado">${badge(b.status)}</td>
         <td data-l="Profesional">${b.pro_id ? esc(proName(b.pro_id)) : (['confirmada'].includes(b.status) ? `<select class="input" style="min-height:40px" data-assign="${b.id}"><option value="">Asignar…</option>${approved.sort((a, c) => (c.sector === b.sector) - (a.sector === b.sector)).map(p => `<option value="${p.id}">${esc(p.profiles?.full_name || '')}${p.sector === b.sector ? ' · su zona' : ''}</option>`).join('')}</select>` : '—')}</td>
@@ -124,7 +124,7 @@ td .row{gap:6px}
   }
 
   function csv(rows) {
-    const cols = ['code', 'service_date', 'start_time', 'plan', 'visit_no', 'hours', 'sector', 'home_type', 'priorities', 'client_name', 'client_phone', 'address', 'price', 'status', 'pro_id', 'created_at', 'paid_at', 'arrived_at', 'finished_at'];
+    const cols = ['code', 'service_date', 'start_time', 'plan', 'visit_no', 'hours', 'sector', 'home_type', 'priorities', 'client_name', 'client_phone', 'address', 'lat', 'lng', 'price', 'status', 'pro_id', 'created_at', 'paid_at', 'arrived_at', 'finished_at'];
     const cell = v => { v = Array.isArray(v) ? v.join(' | ') : v ?? ''; if (/^[=+\-@]/.test(String(v))) v = "'" + v; return '"' + String(v).replace(/"/g, '""') + '"'; };
     const out = [cols.join(','), ...rows.map(r => cols.map(c => cell(c === 'pro_id' ? (r.pro_id ? proName(r.pro_id) : '') : c === 'sector' ? sectorName(r.sector) : r[c])).join(','))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv' })); a.download = 'hogui-reservas-' + H.todayISO() + '.csv'; a.click();

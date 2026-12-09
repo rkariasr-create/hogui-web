@@ -27,6 +27,7 @@
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 .cta-end{background:#007C7C}.cta-end h2{color:#fff}.cta-end .btn-main{background:#80D7CF;color:#000}.cta-end .btn-main:hover{background:#9FE3DC}
+.qnote{margin-top:12px;font-size:.9rem;color:#3E4A52}
 </style>
 </head>
 <body>
@@ -113,14 +114,12 @@
         <h1>Recupera tu tiempo. Vuelve a casa en calma.</h1>
         <p class="lead">Mientras vives tu día, una profesional de confianza deja tu casa limpia. Tú solo eliges cuándo.</p>
         <form class="pill" id="quick" novalidate aria-label="Reservar limpieza">
-          <label class="seg-f wide"><span>Sector</span><select id="q-sector" required><option value="" disabled selected>¿Dónde es?</option></select></label>
-          <label class="seg-f"><span>Día</span><input id="q-date" type="date" required></label>
-          <label class="seg-f"><span>Hora</span><select id="q-time"></select></label>
-          <label class="seg-f"><span>Duración</span><select id="q-plan"><option value="h4">4 horas</option><option value="h8">8 horas</option><option value="mensual">Plan mensual</option></select></label>
-          <button class="btn btn-main go" type="submit" id="q-go">Ver precio</button>
+          <label class="seg-f wide"><span>Día</span><select id="q-date"></select></label>
+          <label class="seg-f"><span>Llegada</span><select id="q-time"></select></label>
+          <label class="seg-f"><span>Duración</span><select id="q-plan"><option value="h4">4 horas · $25</option><option value="h8">8 horas · $46</option><option value="mensual">Plan mensual · $99</option></select></label>
+          <button class="btn btn-main go" type="submit" id="q-go">Reservar</button>
         </form>
-        <div class="quote" id="q-quote" aria-live="polite"><div><b class="num" id="q-price"></b><small id="q-detail"></small></div><small style="color:#FFFFFF;max-width:22em">Precio final. Pagas por transferencia o Deuna después de confirmar.</small></div>
-        <p class="outside" id="q-out">Todavía no llegamos a tu sector. <a id="q-wa" href="#">Avísame cuando lleguen</a></p>
+        <p class="qnote" id="q-note">Desde hoy, con 1 hora de anticipación. Pagas después, por transferencia o Deuna.</p>
         <div class="trust">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Revisadas una por una</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil antes de la visita</span>
@@ -499,7 +498,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     <div class="plan-card reveal">
       <h2>Plan mensual: tu casa en orden cada semana</h2>
       <ul><li>4 visitas de 4 horas, una por semana</li><li>El mismo día y la misma hora</li><li>La misma profesional, que ya conoce tu casa</li></ul>
-      <a class="btn btn-dark" href="#reservar" data-plan="mensual">Ver precio del plan</a>
+      <a class="btn btn-dark" href="reservar.html?p=mensual">Reservar el plan mensual</a>
     </div>
     <div class="zones reveal" id="zonas"><h3>Dónde estamos</h3><ul id="zone-list"></ul></div>
   </div>
@@ -576,35 +575,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <script src="assets/app.js"></script>
 <script>
 {
-  const { C, $, $$, esc, money, todayISO, wa } = H;
-  const sel = $('#q-sector'), date = $('#q-date'), time = $('#q-time'), plan = $('#q-plan');
-  sel.insertAdjacentHTML('beforeend', C.SECTORES.map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('') + '<option value="otro">Otro sector</option>');
-  date.min = todayISO(1); date.value = todayISO(1);
-  const fillTimes = () => { const o = plan.value === 'h8' ? C.HORAS_INICIO.slice(0, 2) : C.HORAS_INICIO; const c = time.value; time.innerHTML = o.map(h => `<option>${h}</option>`).join(''); time.value = o.includes(c) ? c : (o.includes('09:00') ? '09:00' : o[0]); };
-  fillTimes();
-  let shown = false;
-  const update = () => {
-    const out = sel.value === 'otro';
-    $('#q-out').classList.toggle('show', out);
-    $('#q-wa').href = wa('Hola, Hogui. Quiero que me avisen cuando lleguen a mi sector: ');
-    if (!shown || out || !sel.value) { $('#q-quote').classList.remove('show'); return; }
-    const p = C.PLANES[plan.value];
-    $('#q-price').textContent = money(p.precio);
-    $('#q-detail').textContent = p.nombre + (plan.value === 'mensual' ? ' · 4 visitas' : '') + ' · IVA incluido';
-    $('#q-quote').classList.add('show');
-  };
-  plan.addEventListener('change', () => { fillTimes(); update(); });
-  [sel, date, time].forEach(el => el.addEventListener('change', update));
-  const goNext = () => location.href = 'reservar.html?' + new URLSearchParams({ s: sel.value, d: date.value, t: time.value, p: plan.value });
-  $('#quick').addEventListener('submit', e => {
-    e.preventDefault();
-    if (!sel.value) { sel.focus(); try { sel.showPicker(); } catch (x) {} H.toast('Elige tu sector para ver el precio.'); return; }
-    if (sel.value === 'otro') return;
-    if (!date.value || date.value < date.min) { date.focus(); H.toast('Elige un día a partir de mañana.'); return; }
-    if (!shown) { shown = true; update(); $('#q-go').textContent = 'Continuar'; return; }
-    goNext();
-  });
-  $$('[data-plan]').forEach(a => a.addEventListener('click', () => { plan.value = a.dataset.plan; fillTimes(); update(); }));
+  const { C, $, $$, esc, money, wa } = H;
+  const date = $('#q-date'), time = $('#q-time'), plan = $('#q-plan');
+  const fillDays = () => { const c = date.value; const ds = H.days(14).filter(d => H.slots(d.iso, plan.value).length); date.innerHTML = ds.map(d => `<option value="${d.iso}">${esc(d.label === 'Hoy' || d.label === 'Mañana' ? d.label + ', ' + d.num + ' ' + d.mon : d.label + ' ' + d.num + ' ' + d.mon)}</option>`).join(''); if (ds.some(d => d.iso === c)) date.value = c; };
+  const fillTimes = () => { const o = H.slots(date.value, plan.value); const c = time.value; time.innerHTML = o.map(h => `<option value="${h}">${H.fmtHour(h)}</option>`).join(''); time.value = o.includes(c) ? c : (o.includes('09:00') && date.value !== H.nowEC().date ? '09:00' : o[0]); };
+  const label = () => { $('#q-go').textContent = 'Reservar · ' + money(C.PLANES[plan.value].precio); };
+  fillDays(); fillTimes(); label();
+  plan.addEventListener('change', () => { fillDays(); fillTimes(); label(); });
+  date.addEventListener('change', fillTimes);
+  $('#quick').addEventListener('submit', e => { e.preventDefault(); location.href = 'reservar.html?' + new URLSearchParams({ d: date.value, t: time.value, p: plan.value }); });
+  $$('[data-plan]').forEach(a => a.addEventListener('click', () => { plan.value = a.dataset.plan; fillDays(); fillTimes(); label(); }));
   $('#zone-list').innerHTML = C.SECTORES.map(s => `<li><span>${esc(s.nombre)}</span><span class="tag t-on">Disponible</span></li>`).join('') + C.PROXIMAMENTE.map(z => `<li><span class="muted">${esc(z)}</span><span class="tag t-soon">Próximamente</span></li>`).join('');
   // Escena que se ordena con el scroll
   (() => {

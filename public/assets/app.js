@@ -103,7 +103,53 @@
     if (acc && sb) { const s = await session(); if (s) { acc.textContent = 'Mi cuenta'; } }
   });
 
-  window.H = { C, sb, ready, $, $$, esc, money, fmtDate, fmtShort, fmtTime, todayISO, sectorName, ESTADOS, badge, toast, session, profile, logout, wa, mountLogin };
+  // Hora de Ecuador, sin depender del reloj o la zona del dispositivo.
+  function nowEC() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, min: (+p.hour) * 60 + (+p.minute) };
+  }
+  const addDays = (iso, n) => { const d = parseDate(iso); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+  const toHHMM = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  // Horas de llegada disponibles para un día y un plan: cada 30 minutos, sin horas pasadas ni con menos de 1 hora de anticipación.
+  function slots(dateISO, plan) {
+    const P = C.PLANES[plan] || C.PLANES.h4, now = nowEC(), out = [];
+    for (let m = toMin(C.PRIMERA_HORA); m <= toMin(P.ultima); m += 30) {
+      if (dateISO === now.date && m < now.min + C.ANTICIPACION_MIN) continue;
+      if (dateISO < now.date) continue;
+      out.push(toHHMM(m));
+    }
+    return out;
+  }
+  function days(n = 14) {
+    const t = nowEC().date;
+    return Array.from({ length: n }, (_, i) => {
+      const iso = addDays(t, i), d = parseDate(iso);
+      const label = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : d.toLocaleDateString('es-EC', { weekday: 'short' }).replace('.', '');
+      return { iso, label, num: d.getDate(), mon: d.toLocaleDateString('es-EC', { month: 'short' }).replace('.', '') };
+    });
+  }
+  // Primer día y hora disponibles para un plan.
+  function firstSlot(plan) { for (const d of days(14)) { const s = slots(d.iso, plan); if (s.length) return { date: d.iso, time: s[0] }; } return { date: addDays(nowEC().date, 1), time: C.PRIMERA_HORA }; }
+  const fmtHour = t => { const m = toMin(t), h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); return `${h}:${mm}`; };
+  // Zona piloto: punto dentro del contorno y sector más cercano.
+  function inZone(lat, lng) {
+    const Z = C.ZONA; let inside = false;
+    for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) {
+      const [yi, xi] = Z[i], [yj, xj] = Z[j];
+      if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function sectorAt(lat, lng) {
+    if (!inZone(lat, lng)) return null;
+    let best = null, bd = Infinity;
+    for (const [id, pts] of Object.entries(C.CENTROS)) for (const [a, b] of pts) { const d = (lat - a) ** 2 + (lng - b) ** 2; if (d < bd) { bd = d; best = id; } }
+    return best;
+  }
+  const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+  window.H = { nowEC, addDays, slots, days, firstSlot, fmtHour, inZone, sectorAt, mapsLink, sendCode, verifyCode, C, sb, ready, $, $$, esc, money, fmtDate, fmtShort, fmtTime, todayISO, sectorName, ESTADOS, badge, toast, session, profile, logout, wa, mountLogin };
 })();
 
 // Términos y condiciones: consulta y registra la aceptación (hogar o pro)

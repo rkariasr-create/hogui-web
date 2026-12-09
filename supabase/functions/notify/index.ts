@@ -17,6 +17,7 @@ const PLAN: Record<string, string> = { h4: "Limpieza de 4 horas", h8: "Limpieza 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const fecha = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long" });
 const hora = (t: string) => String(t).slice(0, 5);
+const mapa = (b: any) => b.lat ? `<br><a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" style="color:#007C7C;font-weight:700">Abrir ubicación en Google Maps</a>` : "";
 
 function page(title: string, body: string, cta?: { label: string; href: string }) {
   return `<!doctype html><html><body style="margin:0;background:#F5F8FA;font-family:Arial,Helvetica,sans-serif;color:#0A0A0A">
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
       if (type === "new_booking") {
         await send(me.email, `Tu reserva ${b.group_code} está creada`, page("Recibimos tu reserva", detail({ ...b, code: b.group_code }) +
           `<p>Total: <b>$${total.toFixed(2)}</b> con IVA incluido.</p><p>Para confirmarla, paga por transferencia o Deuna y sube el comprobante en tu cuenta.</p>`, { label: "Ver cómo pagar", href: `${SITE}/cuenta#${b.group_code}` }));
-        await send(ADMIN, `Nueva reserva ${b.group_code} · ${b.client_name}`, page("Nueva reserva", detail({ ...b, code: b.group_code }) + `<p>${esc(b.client_name)} · ${esc(b.client_phone)}<br>${esc(b.address)}</p><p>Total: $${total.toFixed(2)}</p>`, { label: "Abrir panel", href: `${SITE}/admin` }));
+        await send(ADMIN, `Nueva reserva ${b.group_code} · ${b.client_name}`, page("Nueva reserva", detail({ ...b, code: b.group_code }) + `<p>${esc(b.client_name)} · ${esc(b.client_phone)}<br>${esc(b.address)}${mapa(b)}</p><p>Total: $${total.toFixed(2)}</p>`, { label: "Abrir panel", href: `${SITE}/admin` }));
       } else {
         await send(ADMIN, `Comprobante recibido · ${b.group_code}`, page("Hay un comprobante por revisar", detail({ ...b, code: b.group_code }) + `<p>${esc(b.client_name)} · $${total.toFixed(2)}</p>`, { label: "Revisar en el panel", href: `${SITE}/admin` }));
       }
@@ -73,7 +74,7 @@ Deno.serve(async (req) => {
       if (!isAdmin) return json({ error: "no autorizado" }, 403);
       const b = await byId(); const p = await emailOf(b.pro_id); const c = await emailOf(b.client_id);
       await send(p?.email, `Nuevo servicio: ${fecha(b.service_date)}, ${hora(b.start_time)}`, page("Tienes un servicio nuevo", detail(b) +
-        `<p><b>Hogar:</b> ${esc(b.client_name)}<br><b>Dirección:</b> ${esc(b.address)}${b.address_ref ? ", " + esc(b.address_ref) : ""}</p>${b.priorities?.length ? `<p><b>Prioridades:</b> ${esc(b.priorities.join(", "))}</p>` : ""}${b.notes ? `<p><b>Notas:</b> ${esc(b.notes)}</p>` : ""}<p>Cuando salgas hacia la casa, marca "Voy en camino" en tu portal.</p>`, { label: "Abrir mi portal", href: `${SITE}/pro` }));
+        `<p><b>Hogar:</b> ${esc(b.client_name)}<br><b>Dirección:</b> ${esc(b.address)}${b.address_ref ? ", " + esc(b.address_ref) : ""}${mapa(b)}</p>${b.priorities?.length ? `<p><b>Prioridades:</b> ${esc(b.priorities.join(", "))}</p>` : ""}${b.notes ? `<p><b>Notas:</b> ${esc(b.notes)}</p>` : ""}<p>Cuando salgas hacia la casa, marca "Voy en camino" en tu portal.</p>`, { label: "Abrir mi portal", href: `${SITE}/pro` }));
       await send(c?.email, `Ya tienes profesional para tu limpieza`, page(`${(p?.full_name ?? "").split(" ")[0]} hará tu limpieza`, detail(b) + "<p>Puedes ver su perfil en tu cuenta. Te avisaremos cuando salga hacia tu casa.</p>", { label: "Ver su perfil", href: `${SITE}/cuenta#${b.group_code}` }));
     } else if (type === "on_way") {
       const b = await byId(); if (!b || (b.pro_id !== u.user.id && !isAdmin)) return json({ error: "no autorizado" }, 403);
@@ -81,7 +82,7 @@ Deno.serve(async (req) => {
       await send(c?.email, `${(me.full_name ?? "").split(" ")[0]} va en camino`, page("Tu profesional va en camino", `<p>Llega en unos ${esc(b.eta_minutes)} minutos.</p>` + detail(b), { label: "Seguir en mi cuenta", href: `${SITE}/cuenta#${b.group_code}` }));
     } else if (type === "help") {
       const b = await byId(); if (!b || (b.pro_id !== u.user.id && b.client_id !== u.user.id && !isAdmin)) return json({ error: "no autorizado" }, 403);
-      await send(ADMIN, `URGENTE: pedido de ayuda · ${b.code}`, page("Alguien pidió ayuda durante un servicio", `<p>Lo pidió: <b>${esc(me.full_name)}</b> (${esc(me.role === "pro" ? "profesional" : "hogar")}) · ${esc(me.phone)}</p>` + detail(b) + `<p>Hogar: ${esc(b.client_name)} · ${esc(b.client_phone)}<br>${esc(b.address)}</p>`, { label: "Abrir panel", href: `${SITE}/admin` }));
+      await send(ADMIN, `URGENTE: pedido de ayuda · ${b.code}`, page("Alguien pidió ayuda durante un servicio", `<p>Lo pidió: <b>${esc(me.full_name)}</b> (${esc(me.role === "pro" ? "profesional" : "hogar")}) · ${esc(me.phone)}</p>` + detail(b) + `<p>Hogar: ${esc(b.client_name)} · ${esc(b.client_phone)}<br>${esc(b.address)}${mapa(b)}</p>`, { label: "Abrir panel", href: `${SITE}/admin` }));
     } else if (type === "new_pro") {
       await send(ADMIN, `Nueva postulación: ${me.full_name}`, page("Nueva profesional postulando", `<p>${esc(me.full_name)} · ${esc(me.phone)} · ${esc(me.email)}</p>`, { label: "Revisar en el panel", href: `${SITE}/admin` }));
     } else if (type === "pro_approved") {

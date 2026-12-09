@@ -261,3 +261,10 @@ revoke all on public.profiles, public.pros, public.bookings, public.settings fro
 -- tabla terms_acceptances(user_id, kind 'hogar'|'pro', version, accepted_at, user_agent),
 -- funciones terms_version() = '2026-12-09', accept_terms(kind, version, ua), has_terms(kind).
 -- create_booking exige has_terms('hogar'); apply_pro exige has_terms('pro') y limpia habilidades (máx. 15, 40 caracteres).
+
+-- 9-dic-2026 (mediodía): reservas el mismo día y ubicación exacta (migración booking_location_and_same_day):
+-- bookings.lat/lng y profiles.lat/lng; ec_now(); pilot_sector(lat, lng) devuelve 'carolina' | 'batan' | null
+-- según el contorno de la zona piloto (mismo contorno que ZONA en assets/config.js).
+-- create_booking(p_lat, p_lng, p_address, p_ref, p_date, p_time, p_plan, p_tasks, p_notes): sector por coordenadas,
+-- llegada cada 30 min desde 08:00 (hasta 14:00 en 4 h; hasta 09:00 en 8 h), mínimo 1 hora de anticipación (hora de Ecuador).
+-- pro_bookings() ahora devuelve lat y lng.
