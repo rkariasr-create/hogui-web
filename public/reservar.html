@@ -6,7 +6,7 @@
 <title>Reservar limpieza · Hogui</title>
 <meta name="claude:search" content="Flujo de reserva de Hogui en pasos: detalles del servicio, inicio de sesión con código al correo, datos del hogar y confirmación con resumen y precio. Estilo minimalista tipo Uber.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F5F2ED">
+<meta name="theme-color" content="#F5F8FA">
 <link rel="icon" href="assets/hogui-icono.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
@@ -27,7 +27,7 @@
 .homes label:has(input:checked){background:#fff;box-shadow:inset 0 0 0 2px var(--musgo)}
 .tip{font-size:.88rem;background:var(--surface);border-radius:10px;padding:10px 12px}
 .done{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
-.done .ok{width:56px;height:56px;border-radius:50%;background:#DFEADF;color:var(--ok);display:grid;place-items:center}
+.done .ok{width:56px;height:56px;border-radius:50%;background:#D9F1EE;color:var(--ok);display:grid;place-items:center}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
 </style>
 </head>
@@ -183,7 +183,7 @@
           ${st.tareas.length ? `<dt>Prioridades</dt><dd>${esc(st.tareas.join(', '))}</dd>` : ''}
         </dl>
         <div class="divider"></div>
-        <label class="row" style="align-items:flex-start;gap:10px;font-size:.94rem"><input type="checkbox" id="terms" style="width:18px;height:18px;accent-color:#3D4A3C;margin-top:3px"> <span>Acepto los <a class="link" href="terminos.html" target="_blank">términos</a> y la <a class="link" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
+        <label class="row" style="align-items:flex-start;gap:10px;font-size:.94rem"><input type="checkbox" id="terms" style="width:18px;height:18px;accent-color:#007C7C;margin-top:3px"> <span>Acepto los <a class="link" href="terminos.html" target="_blank">términos</a> y la <a class="link" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
         <p class="error" hidden></p>
         <div class="nav-btns"><button class="btn btn-ghost" type="button" id="back">Volver</button><button class="btn btn-main" type="button" id="confirm">Confirmar reserva · ${money(p.precio)}</button></div>
       </div>`;

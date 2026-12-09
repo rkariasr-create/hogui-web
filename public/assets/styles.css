@@ -1,8 +1,8 @@
 /*
 VOICE   calma y claridad, como Uber: pocas palabras, letras tranquilas, una acción por pantalla.
-IDEA    "la casa en calma": reservar se siente como volver a una casa ordenada.
-PICTURE una sala que se ordena sola mientras alguien descansa; tarjetas de la app como prueba concreta.
-COLOUR  Nube de fondo, blanco cálido para tarjetas, Musgo como tinta de marca, Terracota solo en la acción principal.
+IDEA    "comprar tiempo": no limpiamos una casa, devolvemos calma y horas libres.
+PICTURE una ventana en arco con calma y tarjetas de la app; el producto como prueba concreta.
+COLOUR  Blanco frío #F5F8FA de fondo, tarjetas blancas, teal #007C7C como marca y acción, aqua #80D7CF como acento, negro #000 para texto y pie.
 TYPE    Figtree en todo: títulos 650 con tracking cerrado, texto 400. Números tabulares.
 LAYOUT  contenido hasta 1200 px, hero de dos columnas que se apila en móvil, bandas a todo el ancho.
 */
@@ -10,11 +10,11 @@ LAYOUT  contenido hasta 1200 px, hero de dos columnas que se apila en móvil, ba
 
 :root{
   color-scheme:light;
-  --nube:#F5F2ED;--arena:#E7DFD3;--musgo:#3D4A3C;--musgo-2:#2F3A2E;--terra:#A9533A;--terra-l:#D9826B;--grafito:#2D2A27;--humo:#6B625A;--piedra:#B9AFA3;
-  --bg:#F5F2ED;--card:#FFFDFA;--ink:#2D2A27;--muted:#6B625A;--line:#E3DBCF;--surface:#EDE6DB;
-  --ok:#3F7A4E;--warn:#9A6A12;--bad:#A23B2A;
+  --nube:#F5F8FA;--arena:#E3F3F1;--musgo:#007C7C;--musgo-2:#006666;--terra:#007C7C;--terra-l:#80D7CF;--grafito:#0A0A0A;--humo:#56636B;--piedra:#B7C6CC;
+  --bg:#F5F8FA;--card:#FFFFFF;--ink:#0A0A0A;--muted:#56636B;--line:#DDE6EA;--surface:#EAF0F3;
+  --ok:#0E7A55;--warn:#9A6A12;--bad:#A23B2A;
   --r:18px;--r-s:12px;
-  --shadow:0 1px 2px rgba(45,42,39,.06),0 12px 32px -16px rgba(45,42,39,.28);
+  --shadow:0 1px 2px rgba(10,30,35,.06),0 12px 32px -16px rgba(10,30,35,.28);
   --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --wrap:1200px;
 }
@@ -41,8 +41,8 @@ p{margin:0}
 /* Botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:50px;padding:0 24px;border-radius:12px;font:600 1rem/1 var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background-color .15s,transform .15s,box-shadow .15s;white-space:nowrap}
 .btn:active{transform:scale(.98)}
-.btn-dark{background:var(--musgo);color:#fff}.btn-dark:hover{background:var(--musgo-2)}
-.btn-main{background:var(--terra);color:#fff}.btn-main:hover{background:#96472F}
+.btn-dark{background:#0A0A0A;color:#fff}.btn-dark:hover{background:#262626}
+.btn-main{background:var(--terra);color:#fff}.btn-main:hover{background:#006666}
 .btn-soft{background:var(--surface);color:var(--ink)}.btn-soft:hover{background:var(--arena)}
 .btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--piedra)}
 .btn-block{width:100%}
@@ -64,7 +64,7 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--surface);padding:4px;border-radius:12px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{display:grid;place-items:center;min-height:44px;padding:4px 8px;border-radius:9px;font-weight:600;font-size:.92rem;cursor:pointer;color:var(--muted);text-align:center;line-height:1.2;transition:background-color .15s,color .15s}
-.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(45,42,39,.14)}
+.seg input:checked+label{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(10,30,35,.14)}
 .seg input:focus-visible+label{outline:3px solid var(--terra-l)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
@@ -93,25 +93,25 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 
 /* Tarjetas */
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
-.panel{background:var(--card);border-radius:var(--r);padding:clamp(20px,3vw,28px);box-shadow:0 1px 2px rgba(45,42,39,.05)}
+.panel{background:var(--card);border-radius:var(--r);padding:clamp(20px,3vw,28px);box-shadow:0 1px 2px rgba(10,30,35,.05)}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:650;background:var(--surface);color:var(--ink);white-space:nowrap}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
 .b-pendiente_pago,.b-pending{background:#F6E9CF;color:#7A5410}
 .b-pago_en_revision{background:#F1E1D8;color:#8A3F28}
-.b-confirmada,.b-approved{background:#DFEADF;color:#2F5D3A}
-.b-asignada,.b-en_camino,.b-en_curso{background:#DCE5E8;color:#2E4F5C}
-.b-completada{background:#E4E1DB;color:#4A443F}
+.b-confirmada,.b-approved{background:#D9F1EE;color:#00605F}
+.b-asignada,.b-en_camino,.b-en_curso{background:#E1ECF5;color:#1F4A6B}
+.b-completada{background:#E5EAED;color:#3E4A52}
 .b-cancelada,.b-rejected{background:#F1DAD5;color:#8A2E20}
 
 /* Pie */
-.foot{background:var(--musgo);color:#F5F2ED;padding-block:56px 36px}
+.foot{background:#0A0A0A;color:#F5F8FA;padding-block:56px 36px}
 .foot .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
 .foot img{height:28px;width:auto;margin-bottom:14px}
-.foot p,.foot li{color:#D8D2C8;font-size:.94rem}
-.foot h3{font-size:.95rem;margin-bottom:10px;color:#F5F2ED}
+.foot p,.foot li{color:#FFFFFF;font-size:.94rem}
+.foot h3{font-size:.95rem;margin-bottom:10px;color:#F5F8FA}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
-.foot .legal{grid-column:1/-1;border-top:1px solid #56634F;padding-top:20px;font-size:.85rem;color:#BDB6AB}
+.foot .legal{grid-column:1/-1;border-top:1px solid #262626;padding-top:20px;font-size:.85rem;color:#CDE5E5}
 @media (max-width:760px){.foot .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot .brand{grid-column:1/-1}}
 
 /* Páginas de la app (reserva, cuenta, portal, admin) */
@@ -128,7 +128,7 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:550;text-align:right}
 .tabs{display:flex;gap:4px;background:var(--surface);padding:4px;border-radius:12px;overflow-x:auto;margin-bottom:18px}
 .tabs button{flex:none;border:0;background:transparent;font:600 .93rem var(--sans);padding:10px 14px;border-radius:9px;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(45,42,39,.14)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(10,30,35,.14)}
 .empty{text-align:center;padding:40px 20px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--grafito);color:#fff;padding:12px 18px;border-radius:12px;font-weight:550;z-index:60;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}

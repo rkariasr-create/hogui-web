@@ -19,15 +19,15 @@ const fecha = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("es-EC
 const hora = (t: string) => String(t).slice(0, 5);
 
 function page(title: string, body: string, cta?: { label: string; href: string }) {
-  return `<!doctype html><html><body style="margin:0;background:#F5F2ED;font-family:Arial,Helvetica,sans-serif;color:#2D2A27">
+  return `<!doctype html><html><body style="margin:0;background:#F5F8FA;font-family:Arial,Helvetica,sans-serif;color:#0A0A0A">
   <div style="max-width:520px;margin:0 auto;padding:32px 20px">
-    <p style="font-size:24px;font-weight:700;color:#3D4A3C;margin:0 0 24px">hogui</p>
-    <div style="background:#FFFDFA;border-radius:16px;padding:28px">
+    <p style="font-size:24px;font-weight:700;color:#007C7C;margin:0 0 24px">hogui</p>
+    <div style="background:#FFFFFF;border-radius:16px;padding:28px">
       <h1 style="font-size:22px;margin:0 0 14px">${esc(title)}</h1>
       <div style="font-size:15px;line-height:1.6">${body}</div>
-      ${cta ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="background:#3D4A3C;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:700;display:inline-block">${esc(cta.label)}</a></p>` : ""}
+      ${cta ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="background:#007C7C;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:700;display:inline-block">${esc(cta.label)}</a></p>` : ""}
     </div>
-    <p style="font-size:12px;color:#6B625A;margin-top:18px">Hogui · Servicios para el hogar en Quito · hola@hogui.app</p>
+    <p style="font-size:12px;color:#56636B;margin-top:18px">Hogui · Servicios para el hogar en Quito · hola@hogui.app</p>
   </div></body></html>`;
 }
 
