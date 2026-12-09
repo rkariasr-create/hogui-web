@@ -204,8 +204,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .todo li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;transition:all .3s;background:center/12px no-repeat}
 .todo li.done{color:var(--ink)}
 .todo li.done::before{border-color:#007C7C;background-color:#007C7C;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
-.room{background:#fff;border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
-.room svg{display:block;width:100%;height:auto}
+.room{position:relative;background:linear-gradient(180deg,#F4F9FA 0%,#E4EFF1 100%);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:800/560}
+.room svg{display:block;width:100%;height:100%;transition:opacity .6s}
+.room .room3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.room.is3d .room3d{opacity:1}.room.is3d svg{opacity:0}
 @media (max-width:860px){
   .scene{height:260vh}
   .scene .wrap{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -605,7 +607,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       const mins = Math.round(p * 240 / 5) * 5; time.textContent = `${9 + Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
       note.textContent = notes.filter(n => p >= n[0]).pop()[1];
       bar.style.width = (p * 100) + '%';
+      dispatchEvent(new CustomEvent('hogui:scene', { detail: p }));
     };
+    // Escena 3D: se carga cuando la sección está cerca. Si el navegador no puede, queda la ilustración.
+    const room = $('.room', sec);
+    new IntersectionObserver((es, ob) => { if (!es[0].isIntersecting) return; ob.disconnect();
+      import('./assets/room3d.js').then(m => { m.mountRoom(room); dispatchEvent(new CustomEvent('hogui:scene', { detail: last < 0 ? (reduce ? 1 : 0) : last })); }).catch(() => {});
+    }, { rootMargin: '900px 0px' }).observe(room);
     if (reduce) return paint(1);
     let ticking = false;
     const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; const r = sec.getBoundingClientRect(); const span = sec.offsetHeight - innerHeight; paint(Math.min(1, Math.max(0, -r.top / span))); }); };
